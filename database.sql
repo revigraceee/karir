@@ -136,7 +136,7 @@ INSERT INTO site_settings (setting_key, setting_value) VALUES
 ('site_logo', ''),
 ('hero_title', 'Temukan Peluang Karir Terbaik Bersama UAM'),
 ('hero_subtitle', 'Akses lowongan kerja terkurasi untuk Mahasiswa, Alumni Universitas Anwar Medika, dan Masyarakat Umum dari mitra industri & fasilitas kesehatan terpercaya.'),
-('hero_banner', ''),
+('hero_banner', 'assets/images/karir-kampus.webp'),
 ('announcement_text', 'Mahasiswa dan Alumni UAM diharapkan melengkapi NIM serta Program Studi saat mendaftar agar proses verifikasi akun oleh admin berjalan lebih cepat.'),
 ('contact_email', 'karir@uam.ac.id'),
 ('contact_phone', '(031) 8972052'),
