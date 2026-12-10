@@ -1,0 +1,316 @@
+<?php
+/**
+ * Halaman Utama & Daftar Lowongan Kerja (Auto-Shift Real-Time)
+ * Website Portal Karir UAM
+ */
+
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/config/auth.php';
+
+$pageTitle = 'Beranda Lowongan Kerja';
+$siteSettings = get_site_settings($pdo);
+$authUser = current_user($pdo);
+
+// Parameter pencarian & filter
+$search   = trim($_GET['q'] ?? '');
+$category = (int) ($_GET['category'] ?? 0);
+$audience = trim($_GET['audience'] ?? '');
+$status   = trim($_GET['status'] ?? '');
+
+$allowedAudiences = ['semua', 'umum', 'alumni', 'mahasiswa'];
+if (!in_array($audience, $allowedAudiences, true)) {
+    $audience = '';
+}
+
+$allowedStatus = ['aktif', 'berakhir'];
+if (!in_array($status, $allowedStatus, true)) {
+    $status = '';
+}
+
+// Ambil daftar kategori untuk dropdown filter
+$categories = $pdo->query('SELECT id, name FROM job_categories ORDER BY name ASC')->fetchAll();
+
+// Bangun query dinamis dengan prepared statement + Auto-Shift
+$where = [];
+$params = [];
+
+if ($search !== '') {
+    $where[] = '(j.title LIKE ? OR j.company_name LIKE ? OR j.location LIKE ?)';
+    $like = '%' . $search . '%';
+    $params[] = $like;
+    $params[] = $like;
+    $params[] = $like;
+}
+
+if ($category > 0) {
+    $where[] = 'j.category_id = ?';
+    $params[] = $category;
+}
+
+if ($audience !== '') {
+    $where[] = 'j.target_audience = ?';
+    $params[] = $audience;
+}
+
+if ($status === 'aktif') {
+    $where[] = 'j.deadline >= CURDATE()';
+} elseif ($status === 'berakhir') {
+    $where[] = 'j.deadline < CURDATE()';
+}
+
+$whereSql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+$sql = "SELECT
+            j.*,
+            c.name AS category_name,
+            CASE
+                WHEN j.deadline >= CURDATE() THEN 'aktif'
+                ELSE 'berakhir'
+            END AS status_loker,
+            DATEDIFF(j.deadline, CURDATE()) AS sisa_hari
+        FROM jobs j
+        LEFT JOIN job_categories c ON j.category_id = c.id
+        {$whereSql}
+        ORDER BY
+            (j.deadline < CURDATE()) ASC,
+            j.created_at DESC";
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$jobs = $stmt->fetchAll();
+
+// Hitung statistik ringkas loker aktif & berakhir
+$stats = $pdo->query("
+    SELECT
+        COUNT(*) AS total_jobs,
+        SUM(CASE WHEN deadline >= CURDATE() THEN 1 ELSE 0 END) AS active_jobs,
+        SUM(CASE WHEN deadline < CURDATE() THEN 1 ELSE 0 END) AS expired_jobs
+    FROM jobs
+")->fetch();
+
+// Ambil daftar ID loker yang di-bookmark user (jika user terverifikasi login)
+$bookmarkedIds = [];
+if ($authUser && $authUser['role'] === 'user') {
+    $bmStmt = $pdo->prepare('SELECT job_id FROM bookmarks WHERE user_id = ?');
+    $bmStmt->execute([$authUser['id']]);
+    $bookmarkedIds = array_map('intval', $bmStmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+$heroBgStyle = '';
+$heroClass = 'uam-hero';
+if (!empty($siteSettings['hero_banner'])) {
+    $heroClass .= ' uam-hero-with-bg';
+    $heroBgStyle = 'style="background-image: url(\'' . e(base_url($siteSettings['hero_banner'])) . '\');"';
+}
+
+include __DIR__ . '/includes/header.php';
+?>
+
+<section class="<?= $heroClass ?>" <?= $heroBgStyle ?>>
+    <div class="<?= !empty($siteSettings['hero_banner']) ? 'uam-hero-overlay' : '' ?> py-5">
+        <div class="container py-lg-3">
+            <div class="row align-items-center gy-4">
+                <div class="col-lg-8">
+                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill mb-3">
+                        <i class="bi bi-mortarboard-fill me-1"></i> <?= e($siteSettings['site_tagline']) ?>
+                    </span>
+                    <h1 class="display-6 fw-bold mb-3"><?= e($siteSettings['hero_title']) ?></h1>
+                    <p class="lead text-white-50 mb-4" style="max-width: 44rem;">
+                        <?= e($siteSettings['hero_subtitle']) ?>
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 small">
+                        <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2">
+                            <span class="fw-bold fs-5 d-block"><?= (int) ($stats['active_jobs'] ?? 0) ?></span>
+                            <span class="text-white-50">Loker Aktif</span>
+                        </div>
+                        <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2">
+                            <span class="fw-bold fs-5 d-block"><?= (int) ($stats['expired_jobs'] ?? 0) ?></span>
+                            <span class="text-white-50">Loker Berakhir</span>
+                        </div>
+                        <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2">
+                            <span class="fw-bold fs-5 d-block"><?= count($categories) ?></span>
+                            <span class="text-white-50">Bidang Karir</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <?php if (!$authUser): ?>
+                        <div class="bg-white text-dark rounded-4 p-4 shadow text-start">
+                            <h6 class="fw-bold mb-2">Bergabung di Portal Karir UAM</h6>
+                            <p class="small text-muted mb-3">
+                                Daftar sebagai Mahasiswa, Alumni UAM, atau Masyarakat Umum untuk menyimpan loker favorit dan mengakses panduan lamaran khusus.
+                            </p>
+                            <div class="d-grid gap-2">
+                                <a href="<?= e(base_url('register.php')) ?>" class="btn btn-uam">Daftar Sekarang</a>
+                                <a href="<?= e(base_url('login.php')) ?>" class="btn btn-outline-secondary btn-sm">Sudah Punya Akun? Masuk</a>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mt-4">
+    <?= render_flash() ?>
+
+    <?php if (!empty($siteSettings['announcement_text'])): ?>
+        <div class="alert alert-info border-0 shadow-sm d-flex align-items-start gap-2 rounded-3 mb-4" role="alert">
+            <i class="bi bi-megaphone-fill fs-5 text-info-emphasis mt-1"></i>
+            <div>
+                <strong class="d-block">Pengumuman Resmi</strong>
+                <span class="small"><?= e($siteSettings['announcement_text']) ?></span>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- Pencarian & Filter -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="GET" action="<?= e(base_url('index.php')) ?>" class="row g-3 align-items-end">
+                <div class="col-lg-4 col-md-6">
+                    <label for="q" class="form-label small fw-semibold text-secondary">Kata Kunci</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="q" name="q" class="form-control" placeholder="Posisi, perusahaan, atau lokasi..." value="<?= e($search) ?>">
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label for="category" class="form-label small fw-semibold text-secondary">Kategori Pekerjaan</label>
+                    <select id="category" name="category" class="form-select">
+                        <option value="0">Semua Kategori</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?= (int) $cat['id'] ?>" <?= $category === (int) $cat['id'] ? 'selected' : '' ?>>
+                                <?= e($cat['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label for="audience" class="form-label small fw-semibold text-secondary">Target Pelamar</label>
+                    <select id="audience" name="audience" class="form-select">
+                        <option value="">Semua Target</option>
+                        <option value="semua" <?= $audience === 'semua' ? 'selected' : '' ?>>Semua Pelamar</option>
+                        <option value="mahasiswa" <?= $audience === 'mahasiswa' ? 'selected' : '' ?>>Mahasiswa UAM</option>
+                        <option value="alumni" <?= $audience === 'alumni' ? 'selected' : '' ?>>Alumni UAM</option>
+                        <option value="umum" <?= $audience === 'umum' ? 'selected' : '' ?>>Masyarakat Umum</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <label for="status" class="form-label small fw-semibold text-secondary">Status</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">Semua (Auto-Shift)</option>
+                        <option value="aktif" <?= $status === 'aktif' ? 'selected' : '' ?>>Aktif Saja</option>
+                        <option value="berakhir" <?= $status === 'berakhir' ? 'selected' : '' ?>>Berakhir Saja</option>
+                    </select>
+                </div>
+                <div class="col-lg-1 col-md-4 d-grid">
+                    <button type="submit" class="btn btn-uam" title="Terapkan Filter">
+                        <i class="bi bi-funnel-fill"></i> <span class="d-lg-none ms-1">Filter</span>
+                    </button>
+                </div>
+            </form>
+            <?php if ($search !== '' || $category > 0 || $audience !== '' || $status !== ''): ?>
+                <div class="mt-3 d-flex justify-content-between align-items-center small">
+                    <span class="text-muted">Menampilkan <strong><?= count($jobs) ?></strong> lowongan sesuai filter.</span>
+                    <a href="<?= e(base_url('index.php')) ?>" class="text-decoration-none">
+                        <i class="bi bi-x-circle me-1"></i>Reset Filter
+                    </a>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Daftar Lowongan Kerja -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="h4 fw-bold mb-0">Daftar Lowongan Kerja</h2>
+            <small class="text-muted">Loker aktif selalu tampil di bagian atas; loker lewat tenggat otomatis bergeser ke bawah.</small>
+        </div>
+        <span class="badge bg-light text-dark border"><?= count($jobs) ?> Loker</span>
+    </div>
+
+    <?php if (empty($jobs)): ?>
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="bi bi-briefcase text-muted display-4 mb-3"></i>
+            <h5 class="fw-bold">Belum Ada Lowongan Ditemukan</h5>
+            <p class="text-muted mb-3">Coba ubah kata kunci pencarian atau reset filter untuk melihat lowongan lainnya.</p>
+            <div>
+                <a href="<?= e(base_url('index.php')) ?>" class="btn btn-outline-primary btn-sm">Tampilkan Semua Loker</a>
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="row g-4">
+            <?php foreach ($jobs as $job): ?>
+                <?php
+                $isExpired = $job['status_loker'] === 'berakhir';
+                $sisaHari = (int) $job['sisa_hari'];
+                $isBookmarked = in_array((int) $job['id'], $bookmarkedIds, true);
+                ?>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 job-card <?= $isExpired ? 'job-expired' : '' ?>">
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-3 min-w-0">
+                                    <div class="company-logo-box">
+                                        <?php if (!empty($job['company_logo'])): ?>
+                                            <img src="<?= e(base_url($job['company_logo'])) ?>" alt="<?= e($job['company_name']) ?>">
+                                        <?php else: ?>
+                                            <span class="company-logo-fallback"><?= e(mb_strtoupper(mb_substr($job['company_name'], 0, 1))) ?></span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="small text-muted text-truncate"><?= e($job['company_name']) ?></div>
+                                        <h3 class="h6 fw-bold mb-0 text-truncate" title="<?= e($job['title']) ?>">
+                                            <a href="<?= e(base_url('job_detail.php?id=' . (int) $job['id'])) ?>" class="text-decoration-none text-dark stretched-link">
+                                                <?= e($job['title']) ?>
+                                            </a>
+                                        </h3>
+                                    </div>
+                                </div>
+                                <?php if ($isBookmarked): ?>
+                                    <span class="text-primary" title="Tersimpan di Bookmark">
+                                        <i class="bi bi-bookmark-fill"></i>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <?php if ($isExpired): ?>
+                                    <span class="badge rounded-pill badge-status-expired">
+                                        <i class="bi bi-clock-history me-1"></i>Ditutup / Berakhir
+                                    </span>
+                                <?php else: ?>
+                                    <span class="badge rounded-pill badge-status-active">
+                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                        <?= $sisaHari === 0 ? 'Aktif • Hari Terakhir' : "Aktif • Sisa {$sisaHari} hari" ?>
+                                    </span>
+                                <?php endif; ?>
+
+                                <span class="badge rounded-pill badge-audience">
+                                    <?= e(target_audience_label($job['target_audience'])) ?>
+                                </span>
+                            </div>
+
+                            <div class="small text-secondary d-grid gap-1 mb-3">
+                                <div><i class="bi bi-geo-alt me-1 text-muted"></i> <?= e($job['location']) ?></div>
+                                <div><i class="bi bi-tag me-1 text-muted"></i> <?= e($job['category_name'] ?? 'Umum') ?></div>
+                                <div>
+                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                    Tenggat: <strong><?= e(format_date_id($job['deadline'])) ?></strong>
+                                </div>
+                            </div>
+
+                            <p class="small text-muted mb-0 mt-auto">
+                                <?= e(mb_strimwidth(strip_tags($job['description']), 0, 110, '...')) ?>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>

@@ -1,0 +1,206 @@
+/* Portal Karir UAM - Custom Stylesheet */
+
+:root {
+    --uam-primary: #0f4c5c;
+    --uam-primary-dark: #0a3642;
+    --uam-accent: #1b9aaa;
+    --uam-gold: #e09f3e;
+    --uam-surface: #f5f8fa;
+    --uam-card-border: #e2e8f0;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--uam-surface);
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Navbar */
+.uam-navbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--uam-card-border);
+}
+
+.uam-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--uam-primary), var(--uam-accent));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.uam-brand-logo {
+    max-height: 40px;
+    width: auto;
+    object-fit: contain;
+}
+
+/* Hero Section */
+.uam-hero {
+    background: linear-gradient(135deg, var(--uam-primary-dark) 0%, var(--uam-primary) 55%, var(--uam-accent) 100%);
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+}
+
+.uam-hero-with-bg {
+    background-size: cover;
+    background-position: center;
+}
+
+.uam-hero-overlay {
+    background: linear-gradient(135deg, rgba(10, 54, 66, 0.90) 0%, rgba(15, 76, 92, 0.84) 60%, rgba(27, 154, 170, 0.78) 100%);
+}
+
+/* Job Cards & Auto-Shift Expired Style */
+.job-card {
+    border: 1px solid var(--uam-card-border);
+    border-radius: 14px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    background-color: #ffffff;
+}
+
+.job-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(15, 76, 92, 0.08);
+    border-color: rgba(27, 154, 170, 0.45);
+}
+
+.job-expired {
+    opacity: 0.65;
+    filter: grayscale(40%);
+    background-color: #f8fafc;
+}
+
+.job-expired:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--uam-card-border);
+}
+
+.company-logo-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    border: 1px solid var(--uam-card-border);
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.company-logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 4px;
+}
+
+.company-logo-fallback {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--uam-primary);
+}
+
+/* Badges */
+.badge-status-active {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    font-weight: 600;
+}
+
+.badge-status-expired {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    font-weight: 600;
+}
+
+.badge-audience {
+    background-color: #e0f2fe;
+    color: #075985;
+    font-weight: 500;
+}
+
+/* Buttons */
+.btn-uam {
+    background-color: var(--uam-primary);
+    border-color: var(--uam-primary);
+    color: #ffffff;
+}
+
+.btn-uam:hover,
+.btn-uam:focus {
+    background-color: var(--uam-primary-dark);
+    border-color: var(--uam-primary-dark);
+    color: #ffffff;
+}
+
+/* Admin Layout */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 265px;
+    background-color: var(--uam-primary-dark);
+    color: #e2e8f0;
+    flex-shrink: 0;
+}
+
+.admin-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.78);
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.admin-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    background-color: var(--uam-surface);
+}
+
+@media (max-width: 991.98px) {
+    .admin-sidebar-desktop {
+        display: none;
+    }
+}
+
+/* Footer */
+.uam-footer {
+    background-color: #0f172a;
+    color: #cbd5e1;
+}
+
+.uam-footer a {
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.uam-footer a:hover {
+    color: #ffffff;
+}

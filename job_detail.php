@@ -1,0 +1,250 @@
+<?php
+/**
+ * Halaman Detail Lowongan Kerja & Bookmark
+ * Website Portal Karir UAM
+ */
+
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/config/auth.php';
+
+$jobId = (int) ($_GET['id'] ?? 0);
+if ($jobId <= 0) {
+    set_flash('warning', 'Lowongan kerja tidak ditemukan.');
+    redirect('index.php');
+}
+
+$authUser = current_user($pdo);
+
+// Proses toggle bookmark via POST (khusus user terverifikasi)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_bookmark') {
+    require_csrf();
+    $verifiedUser = requireVerifiedUser();
+
+    $checkStmt = $pdo->prepare('SELECT id FROM bookmarks WHERE user_id = ? AND job_id = ?');
+    $checkStmt->execute([$verifiedUser['id'], $jobId]);
+    $existingBookmark = $checkStmt->fetch();
+
+    if ($existingBookmark) {
+        $delStmt = $pdo->prepare('DELETE FROM bookmarks WHERE id = ?');
+        $delStmt->execute([$existingBookmark['id']]);
+        set_flash('info', 'Lowongan berhasil dihapus dari daftar simpanan Anda.');
+    } else {
+        $insStmt = $pdo->prepare('INSERT INTO bookmarks (user_id, job_id) VALUES (?, ?)');
+        $insStmt->execute([$verifiedUser['id'], $jobId]);
+        set_flash('success', 'Lowongan berhasil disimpan ke daftar Bookmark Anda.');
+    }
+
+    redirect('job_detail.php?id=' . $jobId);
+}
+
+$stmt = $pdo->prepare("
+    SELECT
+        j.*,
+        c.name AS category_name,
+        u.name AS author_name,
+        CASE
+            WHEN j.deadline >= CURDATE() THEN 'aktif'
+            ELSE 'berakhir'
+        END AS status_loker,
+        DATEDIFF(j.deadline, CURDATE()) AS sisa_hari
+    FROM jobs j
+    LEFT JOIN job_categories c ON j.category_id = c.id
+    LEFT JOIN users u ON j.created_by = u.id
+    WHERE j.id = ?
+    LIMIT 1
+");
+$stmt->execute([$jobId]);
+$job = $stmt->fetch();
+
+if (!$job) {
+    set_flash('warning', 'Lowongan kerja tidak ditemukan atau telah dihapus.');
+    redirect('index.php');
+}
+
+$isExpired = $job['status_loker'] === 'berakhir';
+$sisaHari = (int) $job['sisa_hari'];
+
+$isBookmarked = false;
+if ($authUser && $authUser['role'] === 'user') {
+    $bmStmt = $pdo->prepare('SELECT id FROM bookmarks WHERE user_id = ? AND job_id = ?');
+    $bmStmt->execute([$authUser['id'], $jobId]);
+    $isBookmarked = (bool) $bmStmt->fetch();
+}
+
+// Hak lihat tautan lamaran khusus mahasiswa / alumni (PRD 4.1)
+$requiresVerifiedForApply = in_array($job['target_audience'], ['mahasiswa', 'alumni'], true);
+$canSeeApplyLink = true;
+if ($requiresVerifiedForApply) {
+    $isAdminViewing = $authUser && in_array($authUser['role'], ['admin', 'superadmin'], true);
+    $isVerifiedMember = $authUser && $authUser['role'] === 'user' && (int) $authUser['is_verified'] === 1;
+    $canSeeApplyLink = $isAdminViewing || $isVerifiedMember;
+}
+
+$pageTitle = $job['title'];
+include __DIR__ . '/includes/header.php';
+?>
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="<?= e(base_url('index.php')) ?>" class="text-decoration-none">Beranda</a></li>
+            <li class="breadcrumb-item active" aria-current="page"><?= e($job['title']) ?></li>
+        </ol>
+    </nav>
+
+    <?= render_flash() ?>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 <?= $isExpired ? 'job-expired' : '' ?>">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 mb-4">
+                        <div class="company-logo-box" style="width: 72px; height: 72px;">
+                            <?php if (!empty($job['company_logo'])): ?>
+                                <img src="<?= e(base_url($job['company_logo'])) ?>" alt="<?= e($job['company_name']) ?>">
+                            <?php else: ?>
+                                <span class="company-logo-fallback fs-3"><?= e(mb_strtoupper(mb_substr($job['company_name'], 0, 1))) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div>
+                            <div class="text-muted fw-medium mb-1"><?= e($job['company_name']) ?></div>
+                            <h1 class="h3 fw-bold mb-2"><?= e($job['title']) ?></h1>
+                            <div class="d-flex flex-wrap gap-2">
+                                <?php if ($isExpired): ?>
+                                    <span class="badge rounded-pill badge-status-expired">
+                                        <i class="bi bi-clock-history me-1"></i>Ditutup / Berakhir
+                                    </span>
+                                <?php else: ?>
+                                    <span class="badge rounded-pill badge-status-active">
+                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                        <?= $sisaHari === 0 ? 'Aktif • Hari Terakhir' : "Aktif • Sisa {$sisaHari} hari" ?>
+                                    </span>
+                                <?php endif; ?>
+                                <span class="badge rounded-pill badge-audience">
+                                    Target: <?= e(target_audience_label($job['target_audience'])) ?>
+                                </span>
+                                <span class="badge rounded-pill bg-light text-dark border">
+                                    <?= e($job['category_name'] ?? 'Umum') ?>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <?php if ($isExpired): ?>
+                        <div class="alert alert-danger border-0 rounded-3 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            Lowongan ini telah melewati batas waktu pendaftaran (<strong><?= e(format_date_id($job['deadline'])) ?></strong>).
+                        </div>
+                    <?php endif; ?>
+
+                    <h2 class="h5 fw-bold mb-2">Deskripsi Pekerjaan</h2>
+                    <div class="text-secondary mb-4" style="white-space: pre-line;"><?= e($job['description']) ?></div>
+
+                    <h2 class="h5 fw-bold mb-2">Kualifikasi & Persyaratan</h2>
+                    <div class="text-secondary mb-0" style="white-space: pre-line;"><?= e($job['requirements']) ?></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Ringkasan Informasi</h2>
+                    <ul class="list-unstyled small d-grid gap-3 mb-4">
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-building text-primary mt-1"></i>
+                            <div>
+                                <div class="text-muted">Perusahaan / Instansi</div>
+                                <div class="fw-semibold"><?= e($job['company_name']) ?></div>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-geo-alt text-primary mt-1"></i>
+                            <div>
+                                <div class="text-muted">Lokasi Penempatan</div>
+                                <div class="fw-semibold"><?= e($job['location']) ?></div>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-calendar-check text-primary mt-1"></i>
+                            <div>
+                                <div class="text-muted">Tenggat Waktu (Deadline)</div>
+                                <div class="fw-semibold"><?= e(format_date_id($job['deadline'])) ?></div>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-people text-primary mt-1"></i>
+                            <div>
+                                <div class="text-muted">Target Pelamar</div>
+                                <div class="fw-semibold"><?= e(target_audience_label($job['target_audience'])) ?></div>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="d-grid gap-2">
+                        <?php if ($isExpired): ?>
+                            <button type="button" class="btn btn-secondary" disabled>
+                                <i class="bi bi-lock-fill me-1"></i> Pendaftaran Sudah Ditutup
+                            </button>
+                        <?php elseif (!$canSeeApplyLink): ?>
+                            <div class="alert alert-warning small mb-2">
+                                <i class="bi bi-shield-lock me-1"></i>
+                                Tautan lamaran khusus <strong><?= e(target_audience_label($job['target_audience'])) ?></strong> hanya dapat dilihat oleh akun yang sudah login dan terverifikasi.
+                            </div>
+                            <?php if (!$authUser): ?>
+                                <a href="<?= e(base_url('login.php')) ?>" class="btn btn-uam">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Login untuk Melamar
+                                </a>
+                            <?php else: ?>
+                                <a href="<?= e(base_url('user/profile.php')) ?>" class="btn btn-outline-warning">
+                                    <i class="bi bi-person-check me-1"></i> Cek Status Verifikasi
+                                </a>
+                            <?php endif; ?>
+                        <?php elseif (!empty($job['apply_url'])): ?>
+                            <?php
+                            $applyHref = $job['apply_url'];
+                            $isSafeScheme = preg_match('#^(https?://|mailto:)#i', $applyHref);
+                            ?>
+                            <?php if ($isSafeScheme): ?>
+                                <a href="<?= e($applyHref) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-uam">
+                                    <i class="bi bi-send-fill me-1"></i> Lamar Sekarang
+                                </a>
+                            <?php else: ?>
+                                <div class="alert alert-info small mb-0">
+                                    <strong>Panduan Melamar:</strong><br><?= e($applyHref) ?>
+                                </div>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <div class="alert alert-info small mb-0">
+                                Silakan hubungi bagian HR perusahaan atau pusat karir UAM untuk informasi pengiriman lamaran.
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if ($authUser && $authUser['role'] === 'user'): ?>
+                            <?php if ((int) $authUser['is_verified'] === 1): ?>
+                                <form method="POST" action="<?= e(base_url('job_detail.php?id=' . $jobId)) ?>" class="d-grid">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="toggle_bookmark">
+                                    <button type="submit" class="btn <?= $isBookmarked ? 'btn-outline-danger' : 'btn-outline-primary' ?>">
+                                        <i class="bi <?= $isBookmarked ? 'bi-bookmark-x-fill' : 'bi-bookmark-plus' ?> me-1"></i>
+                                        <?= $isBookmarked ? 'Hapus dari Simpanan' : 'Simpan Loker (Bookmark)' ?>
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <button type="button" class="btn btn-outline-secondary" disabled title="Verifikasi akun untuk menyimpan loker">
+                                    <i class="bi bi-bookmark me-1"></i> Simpan Loker (Perlu Verifikasi)
+                                </button>
+                            <?php endif; ?>
+                        <?php elseif (!$authUser): ?>
+                            <a href="<?= e(base_url('login.php')) ?>" class="btn btn-outline-secondary">
+                                <i class="bi bi-bookmark me-1"></i> Masuk untuk Menyimpan Loker
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>

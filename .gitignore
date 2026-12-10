@@ -1,0 +1,12 @@
+# Uploaded runtime assets (keep folder structure via .gitkeep)
+assets/uploads/logos/*
+!assets/uploads/logos/.gitkeep
+assets/uploads/banners/*
+!assets/uploads/banners/.gitkeep
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
