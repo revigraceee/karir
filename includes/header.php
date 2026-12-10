@@ -24,7 +24,7 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="<?= e(base_url('assets/css/style.css')) ?>" rel="stylesheet">
+    <link href="<?= e(base_url('assets/css/style.css')) ?>?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: '1' ?>" rel="stylesheet">
 </head>
 <body>
 <nav class="navbar navbar-expand-lg uam-navbar sticky-top shadow-sm">
@@ -48,8 +48,8 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
                 <li class="nav-item">
-                    <a class="nav-link <?= $currentScript === 'index.php' ? 'active fw-semibold text-primary' : '' ?>" href="<?= e(base_url('index.php')) ?>">
-                        <i class="bi bi-search me-1"></i> Lowongan Kerja
+                    <a class="nav-link <?= $currentScript === 'index.php' ? 'active fw-semibold text-primary' : '' ?>" id="nav-search-link" href="<?= e(base_url('index.php#pencarian-loker')) ?>">
+                        <i class="bi bi-briefcase me-1"></i> Lowongan Kerja
                     </a>
                 </li>
                 <?php if ($authUser && $authUser['role'] === 'user'): ?>
@@ -65,6 +65,21 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
                     </li>
                 <?php endif; ?>
             </ul>
+
+            <form method="GET" action="<?= e(base_url('index.php#pencarian-loker')) ?>" class="d-flex me-lg-3 my-2 my-lg-0" role="search">
+                <div class="input-group input-group-sm">
+                    <input type="search"
+                           id="navbar-job-search"
+                           name="q"
+                           class="form-control"
+                           placeholder="Cari lowongan kerja..."
+                           aria-label="Cari lowongan kerja"
+                           value="<?= e($currentScript === 'index.php' ? ($_GET['q'] ?? '') : '') ?>">
+                    <button class="btn btn-outline-primary" type="submit" title="Cari Lowongan">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <?php if ($authUser): ?>

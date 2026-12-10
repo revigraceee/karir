@@ -96,6 +96,106 @@ if ($authUser && $authUser['role'] === 'user') {
     $bookmarkedIds = array_map('intval', $bmStmt->fetchAll(PDO::FETCH_COLUMN));
 }
 
+// Render grid daftar loker agar bisa dipakai untuk tampilan penuh maupun respon AJAX
+ob_start();
+if (empty($jobs)): ?>
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <i class="bi bi-briefcase text-muted display-4 mb-3"></i>
+        <h5 class="fw-bold">Belum Ada Lowongan Ditemukan</h5>
+        <p class="text-muted mb-3">Coba ubah kata kunci pencarian atau reset filter untuk melihat lowongan lainnya.</p>
+        <div>
+            <a href="<?= e(base_url('index.php')) ?>" class="btn btn-outline-primary btn-sm">Tampilkan Semua Loker</a>
+        </div>
+    </div>
+<?php else: ?>
+    <div class="row g-4">
+        <?php foreach ($jobs as $job): ?>
+            <?php
+            $isExpired = $job['status_loker'] === 'berakhir';
+            $sisaHari = (int) $job['sisa_hari'];
+            $isBookmarked = in_array((int) $job['id'], $bookmarkedIds, true);
+            ?>
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 job-card <?= $isExpired ? 'job-expired' : '' ?>">
+                    <?php if (!empty($job['thumbnail'])): ?>
+                        <img src="<?= e(media_url($job['thumbnail'])) ?>"
+                             class="job-card-thumb"
+                             alt="Thumbnail <?= e($job['title']) ?>"
+                             loading="lazy"
+                             onerror="this.style.display='none'">
+                    <?php endif; ?>
+                    <div class="card-body d-flex flex-column p-4 position-relative">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+                                <div class="company-logo-box">
+                                    <?php if (!empty($job['company_logo'])): ?>
+                                        <img src="<?= e(base_url($job['company_logo'])) ?>" alt="<?= e($job['company_name']) ?>">
+                                    <?php else: ?>
+                                        <span class="company-logo-fallback"><?= e(mb_strtoupper(mb_substr($job['company_name'], 0, 1))) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="small text-muted text-truncate"><?= e($job['company_name']) ?></div>
+                                    <h3 class="h6 fw-bold mb-0 job-card-title" title="<?= e($job['title']) ?>">
+                                        <a href="<?= e(base_url('job_detail.php?id=' . (int) $job['id'])) ?>" class="text-decoration-none text-dark stretched-link">
+                                            <?= e($job['title']) ?>
+                                        </a>
+                                    </h3>
+                                </div>
+                            </div>
+                            <?php if ($isBookmarked): ?>
+                                <span class="text-primary" title="Tersimpan di Bookmark">
+                                    <i class="bi bi-bookmark-fill"></i>
+                                </span>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <?php if ($isExpired): ?>
+                                <span class="badge rounded-pill badge-status-expired">
+                                    <i class="bi bi-clock-history me-1"></i>Ditutup / Berakhir
+                                </span>
+                            <?php else: ?>
+                                <span class="badge rounded-pill badge-status-active">
+                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                    <?= $sisaHari === 0 ? 'Aktif • Hari Terakhir' : "Aktif • Sisa {$sisaHari} hari" ?>
+                                </span>
+                            <?php endif; ?>
+
+                            <span class="badge rounded-pill badge-audience">
+                                <?= e(target_audience_label($job['target_audience'])) ?>
+                            </span>
+                        </div>
+
+                        <div class="small text-secondary d-grid gap-1 mb-3">
+                            <div><i class="bi bi-geo-alt me-1 text-muted"></i> <?= e($job['location']) ?></div>
+                            <div><i class="bi bi-tag me-1 text-muted"></i> <?= e($job['category_name'] ?? 'Umum') ?></div>
+                            <div>
+                                <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                Tenggat: <strong><?= e(format_date_id($job['deadline'])) ?></strong>
+                            </div>
+                        </div>
+
+                        <p class="small text-muted mb-0 mt-auto">
+                            <?= e(mb_strimwidth(strip_tags($job['description']), 0, 110, '...')) ?>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif;
+$jobsGridHtml = ob_get_clean();
+
+if (($_GET['ajax'] ?? '') === '1') {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'count' => count($jobs),
+        'html'  => $jobsGridHtml,
+    ]);
+    exit;
+}
+
 $heroBgStyle = '';
 $heroClass = 'uam-hero';
 if (!empty($siteSettings['hero_banner'])) {
@@ -166,18 +266,18 @@ include __DIR__ . '/includes/header.php';
     <?php endif; ?>
 
     <!-- Pencarian & Filter -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div id="pencarian-loker" class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-body p-3 p-md-4">
-            <form method="GET" action="<?= e(base_url('index.php')) ?>" class="row g-3 align-items-end">
+            <form id="job-search-form" method="GET" action="<?= e(base_url('index.php')) ?>" class="row g-3 align-items-end">
                 <div class="col-lg-4 col-md-6">
-                    <label for="q" class="form-label small fw-semibold text-secondary">Kata Kunci</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-                        <input type="text" id="q" name="q" class="form-control" placeholder="Posisi, perusahaan, atau lokasi..." value="<?= e($search) ?>">
+                    <label for="q" class="form-label small fw-semibold text-secondary">Pencarian Lowongan Kerja</label>
+                    <div class="input-group search-input-clickable">
+                        <span class="input-group-text bg-white" data-focus-target="q"><i class="bi bi-search text-primary"></i></span>
+                        <input type="search" id="q" name="q" class="form-control" placeholder="Ketik posisi, perusahaan, atau lokasi..." value="<?= e($search) ?>" autocomplete="off">
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
-                    <label for="category" class="form-label small fw-semibold text-secondary">Kategori Pekerjaan</label>
+                <div class="col-lg-2 col-md-6">
+                    <label for="category" class="form-label small fw-semibold text-secondary">Kategori</label>
                     <select id="category" name="category" class="form-select">
                         <option value="0">Semua Kategori</option>
                         <?php foreach ($categories as $cat): ?>
@@ -205,20 +305,18 @@ include __DIR__ . '/includes/header.php';
                         <option value="berakhir" <?= $status === 'berakhir' ? 'selected' : '' ?>>Berakhir Saja</option>
                     </select>
                 </div>
-                <div class="col-lg-1 col-md-4 d-grid">
-                    <button type="submit" class="btn btn-uam" title="Terapkan Filter">
-                        <i class="bi bi-funnel-fill"></i> <span class="d-lg-none ms-1">Filter</span>
+                <div class="col-lg-2 col-md-4 d-grid">
+                    <button type="submit" class="btn btn-uam" title="Cari Lowongan">
+                        <i class="bi bi-search me-1"></i> Cari
                     </button>
                 </div>
             </form>
-            <?php if ($search !== '' || $category > 0 || $audience !== '' || $status !== ''): ?>
-                <div class="mt-3 d-flex justify-content-between align-items-center small">
-                    <span class="text-muted">Menampilkan <strong><?= count($jobs) ?></strong> lowongan sesuai filter.</span>
-                    <a href="<?= e(base_url('index.php')) ?>" class="text-decoration-none">
-                        <i class="bi bi-x-circle me-1"></i>Reset Filter
-                    </a>
-                </div>
-            <?php endif; ?>
+            <div id="search-filter-status" class="mt-3 d-flex justify-content-between align-items-center small <?= ($search === '' && $category === 0 && $audience === '' && $status === '') ? 'd-none' : '' ?>">
+                <span class="text-muted">Menampilkan <strong id="jobs-filtered-count"><?= count($jobs) ?></strong> lowongan sesuai filter.</span>
+                <a href="<?= e(base_url('index.php')) ?>" id="reset-search-link" class="text-decoration-none">
+                    <i class="bi bi-x-circle me-1"></i>Reset Filter
+                </a>
+            </div>
         </div>
     </div>
 
@@ -228,96 +326,12 @@ include __DIR__ . '/includes/header.php';
             <h2 class="h4 fw-bold mb-0">Daftar Lowongan Kerja</h2>
             <small class="text-muted">Loker aktif selalu tampil di bagian atas; loker lewat tenggat otomatis bergeser ke bawah.</small>
         </div>
-        <span class="badge bg-light text-dark border"><?= count($jobs) ?> Loker</span>
+        <span id="jobs-count-badge" class="badge bg-light text-dark border"><?= count($jobs) ?> Loker</span>
     </div>
 
-    <?php if (empty($jobs)): ?>
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
-            <i class="bi bi-briefcase text-muted display-4 mb-3"></i>
-            <h5 class="fw-bold">Belum Ada Lowongan Ditemukan</h5>
-            <p class="text-muted mb-3">Coba ubah kata kunci pencarian atau reset filter untuk melihat lowongan lainnya.</p>
-            <div>
-                <a href="<?= e(base_url('index.php')) ?>" class="btn btn-outline-primary btn-sm">Tampilkan Semua Loker</a>
-            </div>
-        </div>
-    <?php else: ?>
-        <div class="row g-4">
-            <?php foreach ($jobs as $job): ?>
-                <?php
-                $isExpired = $job['status_loker'] === 'berakhir';
-                $sisaHari = (int) $job['sisa_hari'];
-                $isBookmarked = in_array((int) $job['id'], $bookmarkedIds, true);
-                ?>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 job-card <?= $isExpired ? 'job-expired' : '' ?>">
-                        <?php if (!empty($job['thumbnail'])): ?>
-                            <img src="<?= e(media_url($job['thumbnail'])) ?>"
-                                 class="job-card-thumb"
-                                 alt="Thumbnail <?= e($job['title']) ?>"
-                                 loading="lazy"
-                                 onerror="this.style.display='none'">
-                        <?php endif; ?>
-                        <div class="card-body d-flex flex-column p-4 position-relative">
-                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-                                <div class="d-flex align-items-center gap-3 min-w-0">
-                                    <div class="company-logo-box">
-                                        <?php if (!empty($job['company_logo'])): ?>
-                                            <img src="<?= e(base_url($job['company_logo'])) ?>" alt="<?= e($job['company_name']) ?>">
-                                        <?php else: ?>
-                                            <span class="company-logo-fallback"><?= e(mb_strtoupper(mb_substr($job['company_name'], 0, 1))) ?></span>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <div class="small text-muted text-truncate"><?= e($job['company_name']) ?></div>
-                                        <h3 class="h6 fw-bold mb-0 text-truncate" title="<?= e($job['title']) ?>">
-                                            <a href="<?= e(base_url('job_detail.php?id=' . (int) $job['id'])) ?>" class="text-decoration-none text-dark stretched-link">
-                                                <?= e($job['title']) ?>
-                                            </a>
-                                        </h3>
-                                    </div>
-                                </div>
-                                <?php if ($isBookmarked): ?>
-                                    <span class="text-primary" title="Tersimpan di Bookmark">
-                                        <i class="bi bi-bookmark-fill"></i>
-                                    </span>
-                                <?php endif; ?>
-                            </div>
-
-                            <div class="d-flex flex-wrap gap-2 mb-3">
-                                <?php if ($isExpired): ?>
-                                    <span class="badge rounded-pill badge-status-expired">
-                                        <i class="bi bi-clock-history me-1"></i>Ditutup / Berakhir
-                                    </span>
-                                <?php else: ?>
-                                    <span class="badge rounded-pill badge-status-active">
-                                        <i class="bi bi-check-circle-fill me-1"></i>
-                                        <?= $sisaHari === 0 ? 'Aktif • Hari Terakhir' : "Aktif • Sisa {$sisaHari} hari" ?>
-                                    </span>
-                                <?php endif; ?>
-
-                                <span class="badge rounded-pill badge-audience">
-                                    <?= e(target_audience_label($job['target_audience'])) ?>
-                                </span>
-                            </div>
-
-                            <div class="small text-secondary d-grid gap-1 mb-3">
-                                <div><i class="bi bi-geo-alt me-1 text-muted"></i> <?= e($job['location']) ?></div>
-                                <div><i class="bi bi-tag me-1 text-muted"></i> <?= e($job['category_name'] ?? 'Umum') ?></div>
-                                <div>
-                                    <i class="bi bi-calendar-event me-1 text-muted"></i>
-                                    Tenggat: <strong><?= e(format_date_id($job['deadline'])) ?></strong>
-                                </div>
-                            </div>
-
-                            <p class="small text-muted mb-0 mt-auto">
-                                <?= e(mb_strimwidth(strip_tags($job['description']), 0, 110, '...')) ?>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+    <div id="jobs-list-container">
+        <?= $jobsGridHtml ?>
+    </div>
 </div>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

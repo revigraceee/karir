@@ -92,9 +92,9 @@ include __DIR__ . '/../includes/header.php';
                                         <span class="company-logo-fallback"><?= e(mb_strtoupper(mb_substr($job['company_name'], 0, 1))) ?></span>
                                     <?php endif; ?>
                                 </div>
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-grow-1">
                                     <div class="small text-muted text-truncate"><?= e($job['company_name']) ?></div>
-                                    <h2 class="h6 fw-bold mb-0 text-truncate"><?= e($job['title']) ?></h2>
+                                    <h2 class="h6 fw-bold mb-0 job-card-title" title="<?= e($job['title']) ?>"><?= e($job['title']) ?></h2>
                                 </div>
                             </div>
 

@@ -106,9 +106,9 @@ include __DIR__ . '/includes/header.php';
                                 <span class="company-logo-fallback fs-3"><?= e(mb_strtoupper(mb_substr($job['company_name'], 0, 1))) ?></span>
                             <?php endif; ?>
                         </div>
-                        <div>
-                            <div class="text-muted fw-medium mb-1"><?= e($job['company_name']) ?></div>
-                            <h1 class="h3 fw-bold mb-2"><?= e($job['title']) ?></h1>
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="text-muted fw-medium mb-1 text-break"><?= e($job['company_name']) ?></div>
+                            <h1 class="h3 fw-bold mb-2 text-break"><?= e($job['title']) ?></h1>
                             <div class="d-flex flex-wrap gap-2">
                                 <?php if ($isExpired): ?>
                                     <span class="badge rounded-pill badge-status-expired">

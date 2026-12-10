@@ -78,4 +78,128 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         syncThumbnailSource();
     }
+
+    // Fokus otomatis ke input pencarian saat ikon atau tautan pencarian diklik
+    document.querySelectorAll('[data-focus-target]').forEach(function (el) {
+        el.addEventListener('click', function () {
+            const target = document.getElementById(el.getAttribute('data-focus-target'));
+            if (target) {
+                target.focus();
+            }
+        });
+    });
+
+    const jobSearchForm = document.getElementById('job-search-form');
+    const mainSearchInput = document.getElementById('q');
+    const navbarSearchInput = document.getElementById('navbar-job-search');
+    const navSearchLink = document.getElementById('nav-search-link');
+
+    if (navSearchLink && jobSearchForm && mainSearchInput) {
+        navSearchLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            const section = document.getElementById('pencarian-loker');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            mainSearchInput.focus();
+        });
+    }
+
+    // Pencarian & filter lowongan secara real-time (AJAX + debounce)
+    if (jobSearchForm && mainSearchInput) {
+        const categorySelectSearch = document.getElementById('category');
+        const audienceSelectSearch = document.getElementById('audience');
+        const statusSelectSearch = document.getElementById('status');
+        const jobsContainer = document.getElementById('jobs-list-container');
+        const jobsCountBadge = document.getElementById('jobs-count-badge');
+        const jobsFilteredCount = document.getElementById('jobs-filtered-count');
+        const filterStatusBar = document.getElementById('search-filter-status');
+        const resetLink = document.getElementById('reset-search-link');
+
+        let searchTimer = null;
+        let activeController = null;
+
+        const runLiveSearch = function () {
+            if (!jobsContainer) return;
+
+            const params = new URLSearchParams();
+            const qVal = mainSearchInput.value.trim();
+            const catVal = categorySelectSearch ? categorySelectSearch.value : '0';
+            const audVal = audienceSelectSearch ? audienceSelectSearch.value : '';
+            const stVal = statusSelectSearch ? statusSelectSearch.value : '';
+
+            if (qVal !== '') params.set('q', qVal);
+            if (catVal && catVal !== '0') params.set('category', catVal);
+            if (audVal !== '') params.set('audience', audVal);
+            if (stVal !== '') params.set('status', stVal);
+
+            const hasFilter = qVal !== '' || (catVal && catVal !== '0') || audVal !== '' || stVal !== '';
+            const actionUrl = jobSearchForm.getAttribute('action') || 'index.php';
+            const cleanUrl = params.toString() ? `${actionUrl}?${params.toString()}` : actionUrl;
+
+            params.set('ajax', '1');
+            const fetchUrl = `${actionUrl}?${params.toString()}`;
+
+            if (activeController) {
+                activeController.abort();
+            }
+            activeController = new AbortController();
+
+            fetch(fetchUrl, { signal: activeController.signal })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    jobsContainer.innerHTML = data.html;
+                    if (jobsCountBadge) {
+                        jobsCountBadge.textContent = data.count + ' Loker';
+                    }
+                    if (jobsFilteredCount) {
+                        jobsFilteredCount.textContent = data.count;
+                    }
+                    if (filterStatusBar) {
+                        filterStatusBar.classList.toggle('d-none', !hasFilter);
+                    }
+                    window.history.replaceState(null, '', cleanUrl);
+                })
+                .catch(function (err) {
+                    if (err.name !== 'AbortError') {
+                        console.error(err);
+                    }
+                });
+        };
+
+        mainSearchInput.addEventListener('input', function () {
+            if (navbarSearchInput) {
+                navbarSearchInput.value = mainSearchInput.value;
+            }
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(runLiveSearch, 250);
+        });
+
+        if (navbarSearchInput) {
+            navbarSearchInput.addEventListener('input', function () {
+                mainSearchInput.value = navbarSearchInput.value;
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(runLiveSearch, 250);
+            });
+        }
+
+        [categorySelectSearch, audienceSelectSearch, statusSelectSearch].forEach(function (sel) {
+            if (sel) {
+                sel.addEventListener('change', runLiveSearch);
+            }
+        });
+
+        if (resetLink) {
+            resetLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                mainSearchInput.value = '';
+                if (navbarSearchInput) navbarSearchInput.value = '';
+                if (categorySelectSearch) categorySelectSearch.value = '0';
+                if (audienceSelectSearch) audienceSelectSearch.value = '';
+                if (statusSelectSearch) statusSelectSearch.value = '';
+                runLiveSearch();
+                mainSearchInput.focus();
+            });
+        }
+    }
 });
