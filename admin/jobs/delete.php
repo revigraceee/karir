@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 require_csrf();
 
 $jobId = (int) ($_POST['id'] ?? 0);
-$stmt = $pdo->prepare('SELECT id, title, company_logo FROM jobs WHERE id = ? LIMIT 1');
+$stmt = $pdo->prepare('SELECT id, title, company_logo, thumbnail FROM jobs WHERE id = ? LIMIT 1');
 $stmt->execute([$jobId]);
 $job = $stmt->fetch();
 
@@ -26,6 +26,7 @@ if (!$job) {
 }
 
 delete_uploaded_file($job['company_logo']);
+delete_uploaded_file($job['thumbnail']);
 
 $delStmt = $pdo->prepare('DELETE FROM jobs WHERE id = ?');
 $delStmt->execute([$jobId]);

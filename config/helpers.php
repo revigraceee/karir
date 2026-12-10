@@ -292,7 +292,7 @@ function upload_image(array $file, string $subDir = 'logos'): array
  */
 function delete_uploaded_file(?string $relativePath): void
 {
-    if (empty($relativePath)) {
+    if (empty($relativePath) || preg_match('#^https?://#i', $relativePath)) {
         return;
     }
 
@@ -302,6 +302,111 @@ function delete_uploaded_file(?string $relativePath): void
     if ($uploadsRoot && $fullPath && strpos($fullPath, $uploadsRoot) === 0 && is_file($fullPath)) {
         @unlink($fullPath);
     }
+}
+
+/**
+ * Mengekstrak File ID dari berbagai format tautan Google Drive.
+ */
+function extract_gdrive_file_id(string $url): ?string
+{
+    $patterns = [
+        '#https?://drive\.google\.com/file/d/([a-zA-Z0-9_-]+)#i',
+        '#https?://drive\.google\.com/open\?[^\#]*\bid=([a-zA-Z0-9_-]+)#i',
+        '#https?://drive\.google\.com/uc\?[^\#]*\bid=([a-zA-Z0-9_-]+)#i',
+        '#https?://drive\.google\.com/thumbnail\?[^\#]*\bid=([a-zA-Z0-9_-]+)#i',
+        '#https?://lh3\.googleusercontent\.com/d/([a-zA-Z0-9_-]+)#i',
+    ];
+
+    foreach ($patterns as $pattern) {
+        if (preg_match($pattern, $url, $matches)) {
+            return $matches[1];
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Mengubah path lokal atau tautan Google Drive / URL eksternal menjadi src gambar yang siap dirender.
+ */
+function media_url(?string $value): string
+{
+    $value = trim((string) $value);
+    if ($value === '') {
+        return '';
+    }
+
+    if (preg_match('#^https?://#i', $value)) {
+        $driveId = extract_gdrive_file_id($value);
+        if ($driveId !== null) {
+            return 'https://drive.google.com/thumbnail?id=' . urlencode($driveId) . '&sz=w1200';
+        }
+        return $value;
+    }
+
+    return base_url($value);
+}
+
+/**
+ * Memvalidasi URL gambar / Google Drive agar aman dan berformat http/https.
+ */
+function is_valid_media_url(string $url): bool
+{
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        return false;
+    }
+
+    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+    if (!in_array($scheme, ['http', 'https'], true)) {
+        return false;
+    }
+
+    // Jika domain drive.google.com, pastikan ID file bisa dikenali
+    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+    if (str_contains($host, 'drive.google.com') && extract_gdrive_file_id($url) === null) {
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Memproses input thumbnail loker dari upload file maupun link Google Drive / URL.
+ *
+ * @return array{success: bool, path: ?string, has_new: bool, error: ?string}
+ */
+function process_thumbnail_input(string $sourceMode, array $fileInput, string $urlInput): array
+{
+    $urlInput = trim($urlInput);
+    $hasUploadedFile = isset($fileInput['error']) && $fileInput['error'] !== UPLOAD_ERR_NO_FILE;
+
+    if ($sourceMode === 'url') {
+        if ($urlInput === '') {
+            return ['success' => true, 'path' => null, 'has_new' => false, 'error' => null];
+        }
+        if (!is_valid_media_url($urlInput)) {
+            return [
+                'success' => false,
+                'path'    => null,
+                'has_new' => false,
+                'error'   => 'Link thumbnail tidak valid. Gunakan URL http/https atau link file Google Drive yang valid (mis. https://drive.google.com/file/d/.../view).',
+            ];
+        }
+        if (strlen($urlInput) > 500) {
+            return ['success' => false, 'path' => null, 'has_new' => false, 'error' => 'Panjang URL thumbnail maksimal 500 karakter.'];
+        }
+        return ['success' => true, 'path' => $urlInput, 'has_new' => true, 'error' => null];
+    }
+
+    if ($hasUploadedFile) {
+        $uploadRes = upload_image($fileInput, 'thumbnails');
+        if (!$uploadRes['success']) {
+            return ['success' => false, 'path' => null, 'has_new' => false, 'error' => 'Thumbnail: ' . $uploadRes['error']];
+        }
+        return ['success' => true, 'path' => $uploadRes['path'], 'has_new' => true, 'error' => null];
+    }
+
+    return ['success' => true, 'path' => null, 'has_new' => false, 'error' => null];
 }
 
 /**

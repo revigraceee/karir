@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     title VARCHAR(150) NOT NULL,
     company_name VARCHAR(150) NOT NULL,
     company_logo VARCHAR(255) NULL,
+    thumbnail VARCHAR(500) NULL,
     location VARCHAR(100) NOT NULL,
     target_audience ENUM('semua', 'umum', 'alumni', 'mahasiswa') NOT NULL DEFAULT 'semua',
     description TEXT NOT NULL,

@@ -114,7 +114,12 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                                         <?php endif; ?>
                                     </div>
                                     <div>
-                                        <div class="fw-semibold text-dark"><?= e($job['title']) ?></div>
+                                        <div class="fw-semibold text-dark">
+                                            <?= e($job['title']) ?>
+                                            <?php if (!empty($job['thumbnail'])): ?>
+                                                <i class="bi bi-image text-primary ms-1" title="Memiliki Thumbnail"></i>
+                                            <?php endif; ?>
+                                        </div>
                                         <div class="text-muted"><?= e($job['company_name']) ?> • <?= e($job['location']) ?></div>
                                     </div>
                                 </div>

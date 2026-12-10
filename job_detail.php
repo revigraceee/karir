@@ -137,6 +137,17 @@ include __DIR__ . '/includes/header.php';
                         </div>
                     <?php endif; ?>
 
+                    <?php if (!empty($job['thumbnail'])): ?>
+                        <div class="mb-4">
+                            <a href="<?= e(media_url($job['thumbnail'])) ?>" target="_blank" rel="noopener noreferrer" title="Lihat gambar ukuran penuh">
+                                <img src="<?= e(media_url($job['thumbnail'])) ?>"
+                                     alt="Thumbnail <?= e($job['title']) ?>"
+                                     class="job-detail-thumb"
+                                     onerror="this.closest('div').style.display='none'">
+                            </a>
+                        </div>
+                    <?php endif; ?>
+
                     <h2 class="h5 fw-bold mb-2">Deskripsi Pekerjaan</h2>
                     <div class="text-secondary mb-4" style="white-space: pre-line;"><?= e($job['description']) ?></div>
 

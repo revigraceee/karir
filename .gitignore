@@ -3,6 +3,8 @@ assets/uploads/logos/*
 !assets/uploads/logos/.gitkeep
 assets/uploads/banners/*
 !assets/uploads/banners/.gitkeep
+assets/uploads/thumbnails/*
+!assets/uploads/thumbnails/.gitkeep
 
 # OS & Editor files
 .DS_Store

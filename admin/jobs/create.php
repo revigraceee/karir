@@ -12,15 +12,17 @@ $adminUser = requireAdmin();
 $categories = $pdo->query('SELECT id, name FROM job_categories ORDER BY name ASC')->fetchAll();
 $errors = [];
 $form = [
-    'title'           => '',
-    'company_name'    => '',
-    'location'        => '',
-    'category_id'     => '',
-    'target_audience' => 'semua',
-    'description'     => '',
-    'requirements'    => '',
-    'apply_url'       => '',
-    'deadline'        => date('Y-m-d', strtotime('+14 days')),
+    'title'            => '',
+    'company_name'     => '',
+    'location'         => '',
+    'category_id'      => '',
+    'target_audience'  => 'semua',
+    'description'      => '',
+    'requirements'     => '',
+    'apply_url'        => '',
+    'deadline'         => date('Y-m-d', strtotime('+14 days')),
+    'thumbnail_source' => 'upload',
+    'thumbnail_url'    => '',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -35,6 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form['requirements'] = trim($_POST['requirements'] ?? '');
     $form['apply_url'] = trim($_POST['apply_url'] ?? '');
     $form['deadline'] = trim($_POST['deadline'] ?? '');
+    $form['thumbnail_source'] = ($_POST['thumbnail_source'] ?? 'upload') === 'url' ? 'url' : 'upload';
+    $form['thumbnail_url'] = trim($_POST['thumbnail_url'] ?? '');
 
     if ($form['title'] === '') {
         $errors[] = 'Judul posisi wajib diisi.';
@@ -68,12 +72,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    $thumbnailValue = null;
+    if (empty($errors)) {
+        $thumbRes = process_thumbnail_input(
+            $form['thumbnail_source'],
+            $_FILES['thumbnail_file'] ?? [],
+            $form['thumbnail_url']
+        );
+        if (!$thumbRes['success']) {
+            $errors[] = $thumbRes['error'];
+        } elseif ($thumbRes['has_new']) {
+            $thumbnailValue = $thumbRes['path'];
+        }
+    }
+
     if (empty($errors)) {
         $categoryId = $form['category_id'] !== '' ? (int) $form['category_id'] : null;
 
         $stmt = $pdo->prepare('
-            INSERT INTO jobs (category_id, created_by, title, company_name, company_logo, location, target_audience, description, requirements, apply_url, deadline)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO jobs (category_id, created_by, title, company_name, company_logo, thumbnail, location, target_audience, description, requirements, apply_url, deadline)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ');
         $stmt->execute([
             $categoryId,
@@ -81,6 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $form['title'],
             $form['company_name'],
             $uploadedLogo,
+            $thumbnailValue,
             $form['location'],
             $form['target_audience'],
             $form['description'],
@@ -167,6 +186,36 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                     <label for="company_logo" class="form-label small fw-semibold">Logo Perusahaan (Opsional)</label>
                     <input type="file" id="company_logo" name="company_logo" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                     <div class="form-text">Format JPG/PNG/WEBP, maks. 2 MB.</div>
+                </div>
+
+                <div class="col-12">
+                    <div class="border rounded-3 p-3 bg-light">
+                        <label class="form-label small fw-semibold d-block mb-2">Thumbnail / Poster Lowongan (Opsional)</label>
+                        <div class="d-flex flex-wrap gap-3 mb-3 small">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="thumbnail_source" id="thumb_src_upload" value="upload" <?= $form['thumbnail_source'] === 'upload' ? 'checked' : '' ?>>
+                                <label class="form-check-label fw-medium" for="thumb_src_upload">
+                                    <i class="bi bi-upload me-1"></i>Upload File Gambar
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="thumbnail_source" id="thumb_src_url" value="url" <?= $form['thumbnail_source'] === 'url' ? 'checked' : '' ?>>
+                                <label class="form-check-label fw-medium" for="thumb_src_url">
+                                    <i class="bi bi-link-45deg me-1"></i>Link Google Drive / URL Gambar
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="thumbnail-upload-group">
+                            <input type="file" id="thumbnail_file" name="thumbnail_file" class="form-control bg-white" accept=".jpg,.jpeg,.png,.webp">
+                            <div class="form-text">Unggah poster/banner loker (JPG, PNG, WEBP, maks. 2 MB).</div>
+                        </div>
+
+                        <div id="thumbnail-url-group" class="d-none">
+                            <input type="url" id="thumbnail_url" name="thumbnail_url" class="form-control bg-white" value="<?= e($form['thumbnail_url']) ?>" placeholder="https://drive.google.com/file/d/.../view?usp=sharing atau URL gambar">
+                            <div class="form-text">Untuk link Google Drive, pastikan izin berbagi file diset ke <strong>"Siapa saja yang memiliki link"</strong>.</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="col-12">

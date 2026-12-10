@@ -250,7 +250,14 @@ include __DIR__ . '/includes/header.php';
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="card h-100 job-card <?= $isExpired ? 'job-expired' : '' ?>">
-                        <div class="card-body d-flex flex-column p-4">
+                        <?php if (!empty($job['thumbnail'])): ?>
+                            <img src="<?= e(media_url($job['thumbnail'])) ?>"
+                                 class="job-card-thumb"
+                                 alt="Thumbnail <?= e($job['title']) ?>"
+                                 loading="lazy"
+                                 onerror="this.style.display='none'">
+                        <?php endif; ?>
+                        <div class="card-body d-flex flex-column p-4 position-relative">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
                                 <div class="d-flex align-items-center gap-3 min-w-0">
                                     <div class="company-logo-box">

@@ -55,4 +55,27 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    // Toggle sumber thumbnail loker (Upload File vs Link Google Drive / URL)
+    const thumbRadios = document.querySelectorAll('input[name="thumbnail_source"]');
+    if (thumbRadios.length > 0) {
+        const uploadGroup = document.getElementById('thumbnail-upload-group');
+        const urlGroup = document.getElementById('thumbnail-url-group');
+
+        const syncThumbnailSource = function () {
+            const checked = document.querySelector('input[name="thumbnail_source"]:checked');
+            const mode = checked ? checked.value : 'upload';
+            if (uploadGroup) {
+                uploadGroup.classList.toggle('d-none', mode !== 'upload');
+            }
+            if (urlGroup) {
+                urlGroup.classList.toggle('d-none', mode !== 'url');
+            }
+        };
+
+        thumbRadios.forEach(function (radio) {
+            radio.addEventListener('change', syncThumbnailSource);
+        });
+        syncThumbnailSource();
+    }
 });
