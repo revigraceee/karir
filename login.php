@@ -50,6 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             set_flash('success', 'Selamat datang kembali, ' . $user['name'] . '!');
+            $intendedUrl = $_SESSION['intended_url'] ?? '';
+            unset($_SESSION['intended_url']);
+            if ($intendedUrl !== '' && preg_match('#^[a-zA-Z0-9_./?=&-]+$#', $intendedUrl) && !str_starts_with($intendedUrl, '//')) {
+                redirect($intendedUrl);
+            }
             redirect('index.php');
         }
     }

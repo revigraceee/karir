@@ -137,9 +137,15 @@ if (empty($jobs)): ?>
                                 <div class="min-w-0 flex-grow-1">
                                     <div class="small text-muted text-truncate"><?= e($job['company_name']) ?></div>
                                     <h3 class="h6 fw-bold mb-0 job-card-title" title="<?= e($job['title']) ?>">
-                                        <a href="<?= e(base_url('job_detail.php?id=' . (int) $job['id'])) ?>" class="text-decoration-none text-dark stretched-link">
-                                            <?= e($job['title']) ?>
-                                        </a>
+                                        <?php if ($authUser): ?>
+                                            <a href="<?= e(base_url('job_detail.php?id=' . (int) $job['id'])) ?>" class="text-decoration-none text-dark stretched-link">
+                                                <?= e($job['title']) ?>
+                                            </a>
+                                        <?php else: ?>
+                                            <a href="#auth-gate-card" data-require-login="1" class="text-decoration-none text-dark stretched-link">
+                                                <?= e($job['title']) ?>
+                                            </a>
+                                        <?php endif; ?>
                                     </h3>
                                 </div>
                             </div>
@@ -179,6 +185,11 @@ if (empty($jobs)): ?>
                         <p class="small text-muted mb-0 mt-auto">
                             <?= e(mb_strimwidth(strip_tags($job['description']), 0, 110, '...')) ?>
                         </p>
+                        <?php if (!$authUser): ?>
+                            <div class="mt-3 pt-2 border-top small text-primary fw-medium">
+                                <i class="bi bi-lock-fill me-1"></i>Masuk untuk melihat detail loker
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -235,14 +246,18 @@ include __DIR__ . '/includes/header.php';
                 </div>
                 <div class="col-lg-4 text-lg-end">
                     <?php if (!$authUser): ?>
-                        <div class="bg-white text-dark rounded-4 p-4 shadow text-start">
+                        <?php $authRequired = isset($_GET['auth_required']); ?>
+                        <div id="auth-gate-card" class="bg-white text-dark rounded-4 p-4 shadow text-start auth-gate-card <?= $authRequired ? 'auth-gate-highlight' : '' ?>">
+                            <div id="auth-gate-notice" class="alert alert-warning small py-2 px-3 mb-3 <?= $authRequired ? '' : 'd-none' ?>">
+                                <i class="bi bi-lock-fill me-1"></i>Silakan masuk atau daftar terlebih dahulu untuk membuka lowongan kerja.
+                            </div>
                             <h6 class="fw-bold mb-2">Bergabung di Portal Karir UAM</h6>
                             <p class="small text-muted mb-3">
                                 Daftar sebagai Mahasiswa, Alumni UAM, atau Masyarakat Umum untuk menyimpan loker favorit dan mengakses panduan lamaran khusus.
                             </p>
                             <div class="d-grid gap-2">
                                 <a href="<?= e(base_url('register.php')) ?>" class="btn btn-uam">Daftar Sekarang</a>
-                                <a href="<?= e(base_url('login.php')) ?>" class="btn btn-outline-secondary btn-sm">Sudah Punya Akun? Masuk</a>
+                                <a href="<?= e(base_url('login.php')) ?>" id="auth-gate-login-btn" class="btn btn-outline-secondary btn-sm">Sudah Punya Akun? Masuk</a>
                             </div>
                         </div>
                     <?php endif; ?>

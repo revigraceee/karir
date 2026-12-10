@@ -15,6 +15,13 @@ if ($jobId <= 0) {
 
 $authUser = current_user($pdo);
 
+// Loker tidak dapat diakses/dibuka sebelum login: arahkan otomatis ke kartu Bergabung/Login
+if (!$authUser) {
+    $_SESSION['intended_url'] = 'job_detail.php?id=' . $jobId;
+    set_flash('warning', 'Silakan masuk atau daftar akun terlebih dahulu untuk membuka detail lowongan kerja.');
+    redirect('index.php?auth_required=1#auth-gate-card');
+}
+
 // Proses toggle bookmark via POST (khusus user terverifikasi)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_bookmark') {
     require_csrf();

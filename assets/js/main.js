@@ -202,4 +202,34 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     }
+
+    // Arahkan pengunjung yang belum login otomatis ke kartu "Bergabung di Portal Karir UAM" saat mengklik loker
+    const authGateCard = document.getElementById('auth-gate-card');
+    if (authGateCard) {
+        const authGateNotice = document.getElementById('auth-gate-notice');
+        const authGateLoginBtn = document.getElementById('auth-gate-login-btn');
+
+        const focusAuthGateCard = function () {
+            if (authGateNotice) {
+                authGateNotice.classList.remove('d-none');
+            }
+            authGateCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            authGateCard.classList.remove('auth-gate-highlight');
+            void authGateCard.offsetWidth; // trigger ulang transisi sorotan
+            authGateCard.classList.add('auth-gate-highlight');
+            if (authGateLoginBtn) {
+                setTimeout(function () {
+                    authGateLoginBtn.focus({ preventScroll: true });
+                }, 350);
+            }
+        };
+
+        document.addEventListener('click', function (e) {
+            const lockedTrigger = e.target.closest('[data-require-login="1"]');
+            if (lockedTrigger) {
+                e.preventDefault();
+                focusAuthGateCard();
+            }
+        });
+    }
 });
