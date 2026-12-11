@@ -52,6 +52,11 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
                         <i class="bi bi-briefcase me-1"></i> Lowongan Kerja
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= $currentScript === 'tips_hrd.php' ? 'active fw-semibold text-primary' : '' ?>" href="<?= e(base_url('tips_hrd.php')) ?>">
+                        <i class="bi bi-lightbulb me-1"></i> Tips HRD
+                    </a>
+                </li>
                 <?php if ($authUser && $authUser['role'] === 'user'): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentScript === 'bookmarks.php' ? 'active fw-semibold text-primary' : '' ?>" href="<?= e(base_url('user/bookmarks.php')) ?>">

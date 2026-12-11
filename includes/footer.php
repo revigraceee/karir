@@ -19,6 +19,7 @@ $siteSettings = $siteSettings ?? get_site_settings($pdo);
                 <h6 class="text-white fw-semibold mb-3">Navigasi</h6>
                 <ul class="list-unstyled small d-grid gap-2">
                     <li><a href="<?= e(base_url('index.php')) ?>">Daftar Lowongan</a></li>
+                    <li><a href="<?= e(base_url('tips_hrd.php')) ?>">Tips &amp; Trik Dilirik HRD</a></li>
                     <li><a href="<?= e(base_url('register.php')) ?>">Registrasi Pengguna</a></li>
                     <li><a href="<?= e(base_url('login.php')) ?>">Login Mahasiswa / Alumni / Umum</a></li>
                     <li><a href="<?= e(base_url('admin/login.php')) ?>">Portal Pengelola (Admin)</a></li>
@@ -41,6 +42,6 @@ $siteSettings = $siteSettings ?? get_site_settings($pdo);
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<?= e(base_url('assets/js/main.js')) ?>"></script>
+<script src="<?= e(base_url('assets/js/main.js')) ?>?v=<?= @filemtime(__DIR__ . '/../assets/js/main.js') ?: '1' ?>"></script>
 </body>
 </html>

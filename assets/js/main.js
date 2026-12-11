@@ -201,6 +201,60 @@ document.addEventListener('DOMContentLoaded', function () {
                 mainSearchInput.focus();
             });
         }
+
+        // Klik kata kunci pada running text untuk langsung mencari
+        document.querySelectorAll('.search-quick-term').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const term = btn.getAttribute('data-search-term') || '';
+                mainSearchInput.value = term;
+                if (navbarSearchInput) {
+                    navbarSearchInput.value = term;
+                }
+                runLiveSearch();
+                mainSearchInput.focus();
+            });
+        });
+
+        // Animasi ketik berjalan (running placeholder) pada input pencarian saat kosong & tidak fokus
+        const placeholderPrompts = [
+            'Apa pekerjaan yang ingin Anda cari?',
+            'Cari Apoteker, Web Developer, Analis Lab...',
+            'Ketik posisi, perusahaan, atau lokasi...',
+            'Cari lowongan di Sidoarjo, Surabaya, Gresik...'
+        ];
+        let promptIdx = 0;
+        let charIdx = 0;
+        let isDeleting = false;
+
+        const tickPlaceholder = function () {
+            if (document.activeElement === mainSearchInput || mainSearchInput.value.trim() !== '') {
+                setTimeout(tickPlaceholder, 400);
+                return;
+            }
+
+            const currentPrompt = placeholderPrompts[promptIdx];
+            if (!isDeleting) {
+                charIdx++;
+                mainSearchInput.setAttribute('placeholder', currentPrompt.slice(0, charIdx));
+                if (charIdx >= currentPrompt.length) {
+                    isDeleting = true;
+                    setTimeout(tickPlaceholder, 1800);
+                    return;
+                }
+                setTimeout(tickPlaceholder, 55);
+            } else {
+                charIdx--;
+                mainSearchInput.setAttribute('placeholder', currentPrompt.slice(0, charIdx));
+                if (charIdx <= 0) {
+                    isDeleting = false;
+                    promptIdx = (promptIdx + 1) % placeholderPrompts.length;
+                    setTimeout(tickPlaceholder, 300);
+                    return;
+                }
+                setTimeout(tickPlaceholder, 28);
+            }
+        };
+        tickPlaceholder();
     }
 
     // Arahkan pengunjung yang belum login otomatis ke kartu "Bergabung di Portal Karir UAM" saat mengklik loker

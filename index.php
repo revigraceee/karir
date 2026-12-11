@@ -288,7 +288,7 @@ include __DIR__ . '/includes/header.php';
                     <label for="q" class="form-label small fw-semibold text-secondary">Pencarian Lowongan Kerja</label>
                     <div class="input-group search-input-clickable">
                         <span class="input-group-text bg-white" data-focus-target="q"><i class="bi bi-search text-primary"></i></span>
-                        <input type="search" id="q" name="q" class="form-control" placeholder="Ketik posisi, perusahaan, atau lokasi..." value="<?= e($search) ?>" autocomplete="off">
+                        <input type="search" id="q" name="q" class="form-control" placeholder="Apa pekerjaan yang ingin Anda cari?" value="<?= e($search) ?>" autocomplete="off">
                     </div>
                 </div>
                 <div class="col-lg-2 col-md-6">
@@ -331,6 +331,32 @@ include __DIR__ . '/includes/header.php';
                 <a href="<?= e(base_url('index.php')) ?>" id="reset-search-link" class="text-decoration-none">
                     <i class="bi bi-x-circle me-1"></i>Reset Filter
                 </a>
+            </div>
+            <div class="search-marquee-wrapper mt-3 pt-2 border-top" aria-label="Contoh pencarian pekerjaan">
+                <div class="search-marquee-track small text-muted">
+                    <span class="search-marquee-item">
+                        <i class="bi bi-stars text-primary me-1"></i><strong>Apa pekerjaan yang ingin Anda cari?</strong>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Apoteker">Apoteker</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Web Developer">Web Developer</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Farmasi">Tenaga Teknis Kefarmasian</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Administrasi">Staf Administrasi</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Analis">Analis Laboratorium</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Quality Control">Quality Control</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Sidoarjo">Sidoarjo</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Surabaya">Surabaya</button>
+                    </span>
+                    <span class="search-marquee-item" aria-hidden="true">
+                        <i class="bi bi-stars text-primary me-1"></i><strong>Apa pekerjaan yang ingin Anda cari?</strong>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Apoteker">Apoteker</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Web Developer">Web Developer</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Farmasi">Tenaga Teknis Kefarmasian</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Administrasi">Staf Administrasi</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Analis">Analis Laboratorium</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Quality Control">Quality Control</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Sidoarjo">Sidoarjo</button>
+                        &bull; <button type="button" class="search-quick-term" data-search-term="Surabaya">Surabaya</button>
+                    </span>
+                </div>
             </div>
         </div>
     </div>

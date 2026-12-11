@@ -261,6 +261,22 @@ include __DIR__ . '/includes/header.php';
                     </div>
                 </div>
             </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 fw-bold mb-3">
+                        <i class="bi bi-lightbulb-fill text-warning me-1"></i> Tips Agar Dilirik HRD
+                    </h2>
+                    <ul class="small text-secondary ps-3 mb-3 d-grid gap-2">
+                        <li>Sesuaikan CV PDF Anda dengan kata kunci di bagian <strong>Kualifikasi</strong>.</li>
+                        <li>Gunakan subjek email jelas dan tulis pengantar singkat yang sopan.</li>
+                        <li>Lampirkan portofolio atau sertifikat pendukung yang relevan.</li>
+                    </ul>
+                    <a href="<?= e(base_url('tips_hrd.php')) ?>" class="btn btn-outline-primary btn-sm w-100">
+                        Baca Semua Tips HRD
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </div>

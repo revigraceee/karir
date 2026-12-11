@@ -68,7 +68,7 @@ include __DIR__ . '/includes/header.php';
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
             <?= render_flash() ?>
-
+2
             <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-body p-4 p-md-5">
                     <div class="text-center mb-4">
