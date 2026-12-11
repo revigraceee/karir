@@ -29,22 +29,54 @@ main {
 }
 
 .uam-brand-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
     background: linear-gradient(135deg, var(--uam-primary), var(--uam-accent));
     color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 1.35rem;
+    flex-shrink: 0;
 }
 
 .uam-brand-logo {
-    max-height: 40px;
+    height: 52px;
+    max-height: 54px;
     width: auto;
     object-fit: contain;
+    flex-shrink: 0;
+}
+
+.uam-brand-title {
+    font-size: 1.32rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+}
+
+.uam-brand-tagline {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+@media (max-width: 575.98px) {
+    .uam-brand-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.15rem;
+    }
+
+    .uam-brand-logo {
+        height: 42px;
+    }
+
+    .uam-brand-title {
+        font-size: 1.12rem;
+    }
 }
 
 .search-input-clickable {
@@ -335,4 +367,48 @@ main {
 
 .uam-footer a:hover {
     color: #ffffff;
+}
+
+/* Flyer Peringatan Lowongan Palsu (5 Detik) */
+.flyer-header {
+    background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #dc2626 100%);
+}
+
+.flyer-shield-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.flyer-progress-track {
+    width: 100%;
+    height: 5px;
+    background-color: #fee2e2;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.flyer-progress-bar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626, #f59e0b);
+    transform-origin: left center;
+}
+
+.flyer-progress-bar.is-running {
+    animation: flyerCountdownBar 5s linear forwards;
+}
+
+@keyframes flyerCountdownBar {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
 }

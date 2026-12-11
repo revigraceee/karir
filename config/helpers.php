@@ -410,6 +410,102 @@ function process_thumbnail_input(string $sourceMode, array $fileInput, string $u
 }
 
 /**
+ * Menambahkan kategori pekerjaan baru (atau mengambil ID yang sudah ada jika namanya sama).
+ *
+ * @return array{success: bool, id: ?int, name: ?string, error: ?string}
+ */
+function upsert_job_category(PDO $pdo, string $name): array
+{
+    $name = trim($name);
+    if ($name === '') {
+        return ['success' => false, 'id' => null, 'name' => null, 'error' => 'Nama kategori baru wajib diisi.'];
+    }
+    if (mb_strlen($name) > 100) {
+        return ['success' => false, 'id' => null, 'name' => null, 'error' => 'Nama kategori maksimal 100 karakter.'];
+    }
+
+    $existing = $pdo->prepare('SELECT id, name FROM job_categories WHERE LOWER(name) = LOWER(?) LIMIT 1');
+    $existing->execute([$name]);
+    if ($row = $existing->fetch()) {
+        return ['success' => true, 'id' => (int) $row['id'], 'name' => $row['name'], 'error' => null];
+    }
+
+    $ins = $pdo->prepare('INSERT INTO job_categories (name) VALUES (?)');
+    $ins->execute([$name]);
+
+    return ['success' => true, 'id' => (int) $pdo->lastInsertId(), 'name' => $name, 'error' => null];
+}
+
+/**
+ * Mengubah nama kategori pekerjaan yang sudah ada.
+ *
+ * @return array{success: bool, id: ?int, name: ?string, error: ?string}
+ */
+function rename_job_category(PDO $pdo, int $catId, string $newName): array
+{
+    $newName = trim($newName);
+    if ($catId <= 0) {
+        return ['success' => false, 'id' => null, 'name' => null, 'error' => 'Pilih kategori yang ingin diubah terlebih dahulu.'];
+    }
+    if ($newName === '') {
+        return ['success' => false, 'id' => null, 'name' => null, 'error' => 'Nama kategori baru tidak boleh kosong.'];
+    }
+    if (mb_strlen($newName) > 100) {
+        return ['success' => false, 'id' => null, 'name' => null, 'error' => 'Nama kategori maksimal 100 karakter.'];
+    }
+
+    $target = $pdo->prepare('SELECT id FROM job_categories WHERE id = ? LIMIT 1');
+    $target->execute([$catId]);
+    if (!$target->fetch()) {
+        return ['success' => false, 'id' => null, 'name' => null, 'error' => 'Kategori tidak ditemukan.'];
+    }
+
+    $dup = $pdo->prepare('SELECT id FROM job_categories WHERE LOWER(name) = LOWER(?) AND id != ? LIMIT 1');
+    $dup->execute([$newName, $catId]);
+    if ($dup->fetch()) {
+        return ['success' => false, 'id' => null, 'name' => null, 'error' => 'Nama kategori tersebut sudah digunakan.'];
+    }
+
+    $upd = $pdo->prepare('UPDATE job_categories SET name = ? WHERE id = ?');
+    $upd->execute([$newName, $catId]);
+
+    return ['success' => true, 'id' => $catId, 'name' => $newName, 'error' => null];
+}
+
+/**
+ * Memproses pilihan kategori dari form tambah/edit loker (mendukung tambah kategori baru atau edit inline).
+ */
+function resolve_job_category_from_post(PDO $pdo, array $post, array &$errors): ?int
+{
+    $rawCategory = trim($post['category_id'] ?? '');
+    $newCategory = trim($post['new_category'] ?? '');
+    $editCategoryName = trim($post['edit_category_name'] ?? '');
+
+    if ($rawCategory === '__new__' || $newCategory !== '') {
+        $res = upsert_job_category($pdo, $newCategory);
+        if (!$res['success']) {
+            $errors[] = $res['error'];
+            return null;
+        }
+        return $res['id'];
+    }
+
+    if ($rawCategory !== '' && ctype_digit($rawCategory)) {
+        $catId = (int) $rawCategory;
+        if ($editCategoryName !== '') {
+            $res = rename_job_category($pdo, $catId, $editCategoryName);
+            if (!$res['success']) {
+                $errors[] = $res['error'];
+                return $catId;
+            }
+        }
+        return $catId;
+    }
+
+    return null;
+}
+
+/**
  * Label bahasa Indonesia untuk target pelamar loker.
  */
 function target_audience_label(string $audience): string

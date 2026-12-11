@@ -12,17 +12,19 @@ $adminUser = requireAdmin();
 $categories = $pdo->query('SELECT id, name FROM job_categories ORDER BY name ASC')->fetchAll();
 $errors = [];
 $form = [
-    'title'            => '',
-    'company_name'     => '',
-    'location'         => '',
-    'category_id'      => '',
-    'target_audience'  => 'semua',
-    'description'      => '',
-    'requirements'     => '',
-    'apply_url'        => '',
-    'deadline'         => date('Y-m-d', strtotime('+14 days')),
-    'thumbnail_source' => 'upload',
-    'thumbnail_url'    => '',
+    'title'              => '',
+    'company_name'       => '',
+    'location'           => '',
+    'category_id'        => '',
+    'new_category'       => '',
+    'edit_category_name' => '',
+    'target_audience'    => 'semua',
+    'description'        => '',
+    'requirements'       => '',
+    'apply_url'          => '',
+    'deadline'           => date('Y-m-d', strtotime('+14 days')),
+    'thumbnail_source'   => 'upload',
+    'thumbnail_url'      => '',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -32,6 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form['company_name'] = trim($_POST['company_name'] ?? '');
     $form['location'] = trim($_POST['location'] ?? '');
     $form['category_id'] = trim($_POST['category_id'] ?? '');
+    $form['new_category'] = trim($_POST['new_category'] ?? '');
+    $form['edit_category_name'] = trim($_POST['edit_category_name'] ?? '');
     $form['target_audience'] = trim($_POST['target_audience'] ?? 'semua');
     $form['description'] = trim($_POST['description'] ?? '');
     $form['requirements'] = trim($_POST['requirements'] ?? '');
@@ -86,15 +90,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    $resolvedCategoryId = null;
     if (empty($errors)) {
-        $categoryId = $form['category_id'] !== '' ? (int) $form['category_id'] : null;
+        $resolvedCategoryId = resolve_job_category_from_post($pdo, $_POST, $errors);
+    }
 
+    if (empty($errors)) {
         $stmt = $pdo->prepare('
             INSERT INTO jobs (category_id, created_by, title, company_name, company_logo, thumbnail, location, target_audience, description, requirements, apply_url, deadline)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ');
         $stmt->execute([
-            $categoryId,
+            $resolvedCategoryId,
             $adminUser['id'],
             $form['title'],
             $form['company_name'],
@@ -152,17 +159,7 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                     <label for="location" class="form-label small fw-semibold">Lokasi <span class="text-danger">*</span></label>
                     <input type="text" id="location" name="location" class="form-control" value="<?= e($form['location']) ?>" required placeholder="Contoh: Sidoarjo, Jawa Timur">
                 </div>
-                <div class="col-md-4">
-                    <label for="category_id" class="form-label small fw-semibold">Kategori Pekerjaan</label>
-                    <select id="category_id" name="category_id" class="form-select">
-                        <option value="">-- Pilih Kategori --</option>
-                        <?php foreach ($categories as $cat): ?>
-                            <option value="<?= (int) $cat['id'] ?>" <?= (string) $form['category_id'] === (string) $cat['id'] ? 'selected' : '' ?>>
-                                <?= e($cat['name']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+                <?php include __DIR__ . '/../../includes/job_category_field.php'; ?>
                 <div class="col-md-4">
                     <label for="target_audience" class="form-label small fw-semibold">Target Pelamar <span class="text-danger">*</span></label>
                     <select id="target_audience" name="target_audience" class="form-select" required>

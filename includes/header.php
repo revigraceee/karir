@@ -28,16 +28,16 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
 </head>
 <body>
 <nav class="navbar navbar-expand-lg uam-navbar sticky-top shadow-sm">
-    <div class="container py-1">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="<?= e(base_url('index.php')) ?>">
+    <div class="container py-2">
+        <a class="navbar-brand d-flex align-items-center gap-3 fw-bold text-dark py-0" href="<?= e(base_url('index.php')) ?>">
             <?php if (!empty($siteSettings['site_logo'])): ?>
                 <img src="<?= e(base_url($siteSettings['site_logo'])) ?>" alt="<?= e($siteSettings['site_name']) ?>" class="uam-brand-logo">
             <?php else: ?>
                 <span class="uam-brand-icon"><i class="bi bi-briefcase-fill"></i></span>
             <?php endif; ?>
             <span>
-                <span class="d-block lh-sm"><?= e($siteSettings['site_name']) ?></span>
-                <small class="text-muted fw-normal d-none d-sm-block" style="font-size: 0.72rem;"><?= e($siteSettings['site_tagline']) ?></small>
+                <span class="d-block uam-brand-title"><?= e($siteSettings['site_name']) ?></span>
+                <small class="text-muted d-none d-sm-block uam-brand-tagline"><?= e($siteSettings['site_tagline']) ?></small>
             </span>
         </a>
 

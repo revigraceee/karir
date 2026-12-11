@@ -375,4 +375,74 @@ include __DIR__ . '/includes/header.php';
     </div>
 </div>
 
+<?php
+$showFraudFlyer = ($search === '' && $category === 0 && $audience === '' && $status === '' && !isset($_GET['auth_required']));
+if ($showFraudFlyer):
+?>
+<!-- Flyer Peringatan Lowongan Kerja Palsu (Tampil 5 Detik) -->
+<div class="modal fade" id="fraudWarningFlyerModal" tabindex="-1" aria-labelledby="fraudFlyerTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden flyer-modal-content">
+            <div class="flyer-header text-white p-4 position-relative">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="flyer-shield-badge">
+                        <i class="bi bi-shield-exclamation fs-2"></i>
+                    </div>
+                    <div>
+                        <span class="badge bg-white bg-opacity-25 text-white rounded-pill mb-1">
+                            Peringatan Resmi • <?= e($siteSettings['site_name']) ?>
+                        </span>
+                        <h2 id="fraudFlyerTitle" class="h4 fw-bold mb-0">Hati-Hati Lowongan Kerja Palsu!</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-body p-4 bg-white">
+                <p class="small text-secondary mb-3">
+                    Lindungi diri Anda dari modus penipuan berkedok rekrutmen kerja. Perhatikan hal berikut sebelum melamar:
+                </p>
+
+                <div class="d-grid gap-2 small mb-3">
+                    <div class="d-flex align-items-start gap-2 p-2 rounded-3 bg-danger-subtle bg-opacity-50 border border-danger-subtle">
+                        <i class="bi bi-cash-coin text-danger fs-5 lh-sm mt-1"></i>
+                        <div>
+                            <strong class="d-block text-danger-emphasis">Tidak Dipungut Biaya Apapun</strong>
+                            <span class="text-secondary">Rekrutmen resmi tidak pernah meminta biaya pendaftaran, tes, tiket perjalanan, atau transfer uang.</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-2 p-2 rounded-3 bg-light border">
+                        <i class="bi bi-patch-check-fill text-primary fs-5 lh-sm mt-1"></i>
+                        <div>
+                            <strong class="d-block text-dark">Pastikan Sumber &amp; Kontak Resmi</strong>
+                            <span class="text-secondary">Gunakan tautan resmi di <?= e($siteSettings['site_name']) ?> dan waspadai pesan WhatsApp atau email mencurigakan.</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-2 p-2 rounded-3 bg-light border">
+                        <i class="bi bi-lock-fill text-warning-emphasis fs-5 lh-sm mt-1"></i>
+                        <div>
+                            <strong class="d-block text-dark">Jaga Kerahasiaan Data Pribadi</strong>
+                            <span class="text-secondary">Jangan pernah membagikan kode OTP, PIN, atau data perbankan kepada pihak mana pun.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flyer-progress-track mb-2" aria-hidden="true">
+                    <div id="flyer-progress-bar" class="flyer-progress-bar"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center gap-2 pt-1">
+                    <span class="small text-muted">
+                        <i class="bi bi-hourglass-split me-1"></i>Otomatis tertutup dalam <strong id="flyer-countdown">5</strong> detik
+                    </span>
+                    <button type="button" class="btn btn-danger btn-sm px-3" data-bs-dismiss="modal">
+                        Saya Mengerti
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
 <?php include __DIR__ . '/includes/footer.php'; ?>

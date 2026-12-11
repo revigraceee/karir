@@ -286,4 +286,221 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    // Tambah & edit kategori langsung di form tambah/edit loker
+    const catField = document.getElementById('job-category-field');
+    if (catField) {
+        const catSelect = document.getElementById('category_id');
+        const newBox = document.getElementById('new-category-box');
+        const editBox = document.getElementById('edit-category-box');
+        const newInput = document.getElementById('new_category');
+        const editInput = document.getElementById('edit_category_name');
+        const btnAdd = document.getElementById('btn-add-category');
+        const btnEdit = document.getElementById('btn-edit-category');
+        const btnSaveNew = document.getElementById('btn-save-new-category');
+        const btnCancelNew = document.getElementById('btn-cancel-new-category');
+        const btnSaveEdit = document.getElementById('btn-save-edit-category');
+        const btnCancelEdit = document.getElementById('btn-cancel-edit-category');
+        const feedbackEl = document.getElementById('category-feedback');
+        const endpoint = catField.getAttribute('data-endpoint');
+        const csrfInput = catField.closest('form') ? catField.closest('form').querySelector('input[name="csrf_token"]') : null;
+
+        const showFeedback = function (msg, isError) {
+            if (!feedbackEl) return;
+            feedbackEl.textContent = msg;
+            feedbackEl.className = 'small mt-1 ' + (isError ? 'text-danger' : 'text-success');
+        };
+
+        const clearFeedback = function () {
+            if (!feedbackEl) return;
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'small mt-1 d-none';
+        };
+
+        const syncEditButton = function () {
+            if (!btnEdit || !catSelect) return;
+            const val = catSelect.value;
+            const hasValidCat = val !== '' && val !== '__new__';
+            btnEdit.classList.toggle('d-none', !hasValidCat);
+        };
+
+        const openNewBox = function () {
+            clearFeedback();
+            if (editBox) editBox.classList.add('d-none');
+            if (editInput) editInput.value = '';
+            if (newBox) newBox.classList.remove('d-none');
+            if (catSelect) catSelect.value = '__new__';
+            syncEditButton();
+            if (newInput) newInput.focus();
+        };
+
+        const closeNewBox = function () {
+            if (newBox) newBox.classList.add('d-none');
+            if (newInput) newInput.value = '';
+            if (catSelect && catSelect.value === '__new__') {
+                catSelect.value = '';
+            }
+            syncEditButton();
+        };
+
+        const openEditBox = function () {
+            if (!catSelect || catSelect.value === '' || catSelect.value === '__new__') return;
+            clearFeedback();
+            if (newBox) newBox.classList.add('d-none');
+            if (newInput) newInput.value = '';
+            const selectedOption = catSelect.options[catSelect.selectedIndex];
+            if (editInput && selectedOption) {
+                editInput.value = selectedOption.textContent.trim();
+            }
+            if (editBox) editBox.classList.remove('d-none');
+            if (editInput) editInput.focus();
+        };
+
+        const closeEditBox = function () {
+            if (editBox) editBox.classList.add('d-none');
+            if (editInput) editInput.value = '';
+        };
+
+        if (catSelect) {
+            catSelect.addEventListener('change', function () {
+                clearFeedback();
+                if (catSelect.value === '__new__') {
+                    openNewBox();
+                } else {
+                    if (newBox) newBox.classList.add('d-none');
+                    if (newInput) newInput.value = '';
+                    closeEditBox();
+                    syncEditButton();
+                }
+            });
+        }
+
+        if (btnAdd) btnAdd.addEventListener('click', openNewBox);
+        if (btnCancelNew) btnCancelNew.addEventListener('click', function () { clearFeedback(); closeNewBox(); });
+        if (btnEdit) btnEdit.addEventListener('click', openEditBox);
+        if (btnCancelEdit) btnCancelEdit.addEventListener('click', function () { clearFeedback(); closeEditBox(); });
+
+        if (btnSaveNew) {
+            btnSaveNew.addEventListener('click', function () {
+                const name = newInput ? newInput.value.trim() : '';
+                if (!name) {
+                    showFeedback('Nama kategori baru wajib diisi.', true);
+                    if (newInput) newInput.focus();
+                    return;
+                }
+                const body = new URLSearchParams({
+                    action: 'create',
+                    name: name,
+                    csrf_token: csrfInput ? csrfInput.value : ''
+                });
+                fetch(endpoint, { method: 'POST', body: body })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        if (!data.success) {
+                            showFeedback(data.error || 'Gagal menambah kategori.', true);
+                            return;
+                        }
+                        let opt = Array.from(catSelect.options).find(function (o) {
+                            return o.value === String(data.id);
+                        });
+                        if (!opt) {
+                            opt = document.createElement('option');
+                            opt.value = String(data.id);
+                            opt.textContent = data.name;
+                            const newOpt = catSelect.querySelector('option[value="__new__"]');
+                            catSelect.insertBefore(opt, newOpt);
+                        } else {
+                            opt.textContent = data.name;
+                        }
+                        catSelect.value = String(data.id);
+                        if (newBox) newBox.classList.add('d-none');
+                        if (newInput) newInput.value = '';
+                        syncEditButton();
+                        showFeedback('Kategori "' + data.name + '" ditambahkan dan dipilih.', false);
+                    })
+                    .catch(function () {
+                        showFeedback('Terjadi kesalahan jaringan saat menyimpan kategori.', true);
+                    });
+            });
+        }
+
+        if (btnSaveEdit) {
+            btnSaveEdit.addEventListener('click', function () {
+                const catId = catSelect ? catSelect.value : '';
+                const name = editInput ? editInput.value.trim() : '';
+                if (!catId || catId === '__new__') {
+                    showFeedback('Pilih kategori yang valid terlebih dahulu.', true);
+                    return;
+                }
+                if (!name) {
+                    showFeedback('Nama kategori tidak boleh kosong.', true);
+                    if (editInput) editInput.focus();
+                    return;
+                }
+                const body = new URLSearchParams({
+                    action: 'update',
+                    id: catId,
+                    name: name,
+                    csrf_token: csrfInput ? csrfInput.value : ''
+                });
+                fetch(endpoint, { method: 'POST', body: body })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        if (!data.success) {
+                            showFeedback(data.error || 'Gagal memperbarui kategori.', true);
+                            return;
+                        }
+                        const selectedOpt = catSelect.options[catSelect.selectedIndex];
+                        if (selectedOpt) {
+                            selectedOpt.textContent = data.name;
+                        }
+                        closeEditBox();
+                        showFeedback('Nama kategori berhasil diubah menjadi "' + data.name + '".', false);
+                    })
+                    .catch(function () {
+                        showFeedback('Terjadi kesalahan jaringan saat mengubah kategori.', true);
+                    });
+            });
+        }
+
+        syncEditButton();
+    }
+
+    // Tampilkan flyer peringatan lowongan kerja palsu selama 5 detik saat membuka beranda
+    const fraudFlyerEl = document.getElementById('fraudWarningFlyerModal');
+    if (fraudFlyerEl && window.bootstrap && window.bootstrap.Modal) {
+        const flyerModal = new window.bootstrap.Modal(fraudFlyerEl);
+        const countdownEl = document.getElementById('flyer-countdown');
+        const progressBar = document.getElementById('flyer-progress-bar');
+
+        let remaining = 5;
+        let countdownTimer = null;
+        let autoCloseTimer = null;
+
+        fraudFlyerEl.addEventListener('shown.bs.modal', function () {
+            if (progressBar) {
+                progressBar.classList.add('is-running');
+            }
+            countdownTimer = setInterval(function () {
+                remaining--;
+                if (countdownEl && remaining >= 0) {
+                    countdownEl.textContent = String(remaining);
+                }
+                if (remaining <= 0) {
+                    clearInterval(countdownTimer);
+                }
+            }, 1000);
+
+            autoCloseTimer = setTimeout(function () {
+                flyerModal.hide();
+            }, 5000);
+        });
+
+        fraudFlyerEl.addEventListener('hidden.bs.modal', function () {
+            if (countdownTimer) clearInterval(countdownTimer);
+            if (autoCloseTimer) clearTimeout(autoCloseTimer);
+        });
+
+        flyerModal.show();
+    }
 });
