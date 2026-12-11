@@ -16,7 +16,7 @@ $siteSettings = $siteSettings ?? get_site_settings($pdo);
                 </div>
             </div>
             <div class="col-lg-3 col-md-6">
-                <h6 class="text-white fw-semibold mb-3">Navigasi</h6>
+                <h6 class="text-white fw-semibold mb-3">Informasi &amp; Layanan</h6>
                 <ul class="list-unstyled small d-grid gap-2">
                     <li><a href="<?= e(base_url('index.php')) ?>">Daftar Lowongan</a></li>
                     <li><a href="<?= e(base_url('tips_hrd.php')) ?>">Tips &amp; Trik Dilirik HRD</a></li>

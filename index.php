@@ -11,11 +11,58 @@ $pageTitle = 'Beranda Lowongan Kerja';
 $siteSettings = get_site_settings($pdo);
 $authUser = current_user($pdo);
 
+// Proses pengiriman review / komentar pengguna terverifikasi
+$reviewErrors = [];
+$reviewForm = [
+    'rating'       => 5,
+    'job_position' => '',
+    'company_name' => '',
+    'comment'      => '',
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submit_review') {
+    require_csrf();
+    $verifiedUser = requireVerifiedUser();
+
+    $reviewForm['rating'] = (int) ($_POST['rating'] ?? 5);
+    $reviewForm['job_position'] = trim($_POST['job_position'] ?? '');
+    $reviewForm['company_name'] = trim($_POST['company_name'] ?? '');
+    $reviewForm['comment'] = trim($_POST['comment'] ?? '');
+
+    if ($reviewForm['rating'] < 1 || $reviewForm['rating'] > 5) {
+        $reviewErrors[] = 'Rating harus antara 1 sampai 5 bintang.';
+    }
+    if (mb_strlen($reviewForm['comment']) < 5) {
+        $reviewErrors[] = 'Komentar / ulasan minimal 5 karakter.';
+    }
+    if (mb_strlen($reviewForm['job_position']) > 150 || mb_strlen($reviewForm['company_name']) > 150) {
+        $reviewErrors[] = 'Posisi atau nama perusahaan terlalu panjang (maks. 150 karakter).';
+    }
+
+    if (empty($reviewErrors)) {
+        $insRev = $pdo->prepare('
+            INSERT INTO reviews (user_id, rating, job_position, company_name, comment, is_archived)
+            VALUES (?, ?, ?, ?, ?, 0)
+        ');
+        $insRev->execute([
+            $verifiedUser['id'],
+            $reviewForm['rating'],
+            $reviewForm['job_position'] !== '' ? $reviewForm['job_position'] : null,
+            $reviewForm['company_name'] !== '' ? $reviewForm['company_name'] : null,
+            $reviewForm['comment'],
+        ]);
+
+        set_flash('success', 'Terima kasih! Review dan komentar Anda telah dipublikasikan.');
+        redirect('index.php#review-pengguna');
+    }
+}
+
 // Parameter pencarian & filter
 $search   = trim($_GET['q'] ?? '');
 $category = (int) ($_GET['category'] ?? 0);
 $audience = trim($_GET['audience'] ?? '');
 $status   = trim($_GET['status'] ?? '');
+$showAll  = (($_GET['all'] ?? '') === '1');
 
 $allowedAudiences = ['semua', 'umum', 'alumni', 'mahasiswa'];
 if (!in_array($audience, $allowedAudiences, true)) {
@@ -27,8 +74,32 @@ if (!in_array($status, $allowedStatus, true)) {
     $status = '';
 }
 
-// Ambil daftar kategori untuk dropdown filter
+// Ambil daftar kategori untuk dropdown filter & bidang terpopuler
 $categories = $pdo->query('SELECT id, name FROM job_categories ORDER BY name ASC')->fetchAll();
+$popularCategories = $pdo->query('
+    SELECT c.id, c.name, COUNT(j.id) AS total_jobs
+    FROM job_categories c
+    LEFT JOIN jobs j ON j.category_id = c.id
+    GROUP BY c.id, c.name
+    ORDER BY total_jobs DESC, c.name ASC
+    LIMIT 10
+')->fetchAll();
+
+// Ambil review pengguna yang aktif (tidak diarsipkan)
+$reviewSummary = $pdo->query('
+    SELECT COUNT(*) AS total_reviews, COALESCE(AVG(rating), 0) AS avg_rating
+    FROM reviews
+    WHERE is_archived = 0
+')->fetch();
+
+$publishedReviews = $pdo->query('
+    SELECT r.*, u.name AS user_name, u.user_category, u.prodi
+    FROM reviews r
+    INNER JOIN users u ON r.user_id = u.id
+    WHERE r.is_archived = 0
+    ORDER BY r.created_at DESC
+    LIMIT 9
+')->fetchAll();
 
 // Bangun query dinamis dengan prepared statement + Auto-Shift
 $where = [];
@@ -77,7 +148,17 @@ $sql = "SELECT
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
-$jobs = $stmt->fetchAll();
+$allJobs = $stmt->fetchAll();
+
+$hasActiveFilter = ($search !== '' || $category > 0 || $audience !== '' || $status !== '');
+$previewLimit = 3;
+$totalJobsCount = count($allJobs);
+$isTruncated = (!$hasActiveFilter && !$showAll && $totalJobsCount > $previewLimit);
+$jobs = $isTruncated ? array_slice($allJobs, 0, $previewLimit) : $allJobs;
+$remainingJobsCount = max(0, $totalJobsCount - count($jobs));
+$jobsBadgeText = $isTruncated
+    ? 'Menampilkan ' . count($jobs) . ' dari ' . $totalJobsCount . ' Loker'
+    : $totalJobsCount . ' Loker';
 
 // Hitung statistik ringkas loker aktif & berakhir
 $stats = $pdo->query("
@@ -195,14 +276,33 @@ if (empty($jobs)): ?>
             </div>
         <?php endforeach; ?>
     </div>
+
+    <?php if ($isTruncated): ?>
+        <div class="text-center mt-4">
+            <a href="<?= e(base_url('index.php?all=1#daftar-loker')) ?>"
+               class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold shadow-sm"
+               data-toggle-jobs-all="1">
+                Lihat Lowongan Lainnya (<?= $remainingJobsCount ?> Loker) <i class="bi bi-arrow-down-circle ms-1"></i>
+            </a>
+        </div>
+    <?php elseif (!$hasActiveFilter && $showAll && $totalJobsCount > $previewLimit): ?>
+        <div class="text-center mt-4">
+            <a href="<?= e(base_url('index.php#daftar-loker')) ?>"
+               class="btn btn-outline-secondary btn-sm px-4 rounded-pill"
+               data-toggle-jobs-all="0">
+                Tampilkan Lebih Ringkas <i class="bi bi-arrow-up-circle ms-1"></i>
+            </a>
+        </div>
+    <?php endif; ?>
 <?php endif;
 $jobsGridHtml = ob_get_clean();
 
 if (($_GET['ajax'] ?? '') === '1') {
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
-        'count' => count($jobs),
-        'html'  => $jobsGridHtml,
+        'count'      => $totalJobsCount,
+        'badge_text' => $jobsBadgeText,
+        'html'       => $jobsGridHtml,
     ]);
     exit;
 }
@@ -362,21 +462,183 @@ include __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Daftar Lowongan Kerja -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div id="daftar-loker" class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h2 class="h4 fw-bold mb-0">Daftar Lowongan Kerja</h2>
             <small class="text-muted">Loker aktif selalu tampil di bagian atas; loker lewat tenggat otomatis bergeser ke bawah.</small>
         </div>
-        <span id="jobs-count-badge" class="badge bg-light text-dark border"><?= count($jobs) ?> Loker</span>
+        <span id="jobs-count-badge" class="badge bg-light text-dark border"><?= e($jobsBadgeText) ?></span>
     </div>
 
     <div id="jobs-list-container">
         <?= $jobsGridHtml ?>
     </div>
+
+    <!-- Bidang Pekerjaan Terpopuler -->
+    <?php if (!empty($popularCategories)): ?>
+        <section id="bidang-terpopuler" class="mt-5 pt-4 border-top">
+            <h2 class="h3 fw-bold text-center mb-4">Bidang pekerjaan terpopuler</h2>
+            <div class="popular-categories-grid">
+                <?php foreach ($popularCategories as $popCat): ?>
+                    <a href="<?= e(base_url('index.php?category=' . (int) $popCat['id'] . '#pencarian-loker')) ?>"
+                       class="popular-category-card <?= $category === (int) $popCat['id'] ? 'is-active' : '' ?>"
+                       data-popular-category="<?= (int) $popCat['id'] ?>">
+                        <span class="fw-bold small lh-sm mb-2"><?= e($popCat['name']) ?></span>
+                        <span class="text-muted small"><?= (int) $popCat['total_jobs'] ?> Lowongan</span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
+
+    <!-- Review & Komentar Pengguna -->
+    <section id="review-pengguna" class="mt-5 pt-4 border-top">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill mb-2">
+                    <i class="bi bi-chat-heart-fill me-1"></i>Cerita Sukses &amp; Ulasan
+                </span>
+                <h2 class="h4 fw-bold mb-1">Review &amp; Komentar Pengguna</h2>
+                <p class="small text-muted mb-0">Pengalaman Mahasiswa, Alumni, dan Pencari Kerja yang terbantu melalui <?= e($siteSettings['site_name']) ?>.</p>
+            </div>
+            <?php if ((int) ($reviewSummary['total_reviews'] ?? 0) > 0): ?>
+                <div class="bg-white border rounded-3 px-3 py-2 small shadow-sm">
+                    <i class="bi bi-star-fill text-warning me-1"></i>
+                    <strong><?= number_format((float) $reviewSummary['avg_rating'], 1) ?> / 5.0</strong>
+                    <span class="text-muted ms-1">(<?= (int) $reviewSummary['total_reviews'] ?> Ulasan)</span>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <?php if (empty($publishedReviews)): ?>
+                    <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                        <i class="bi bi-chat-square-text text-muted fs-1 mb-2"></i>
+                        <p class="small text-muted mb-0">Belum ada ulasan pengguna yang ditampilkan.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="row g-3">
+                        <?php foreach ($publishedReviews as $rev): ?>
+                            <div class="col-md-6">
+                                <div class="card h-100 review-card shadow-sm">
+                                    <div class="card-body p-4 d-flex flex-column">
+                                        <div class="d-flex align-items-center gap-3 mb-3">
+                                            <div class="review-avatar">
+                                                <?= e(mb_strtoupper(mb_substr($rev['user_name'], 0, 1))) ?>
+                                            </div>
+                                            <div class="min-w-0 flex-grow-1">
+                                                <div class="fw-bold small text-truncate"><?= e($rev['user_name']) ?></div>
+                                                <div class="text-muted" style="font-size: 0.78rem;">
+                                                    <?= e(user_category_label($rev['user_category'])) ?>
+                                                    <?= !empty($rev['prodi']) ? ' • ' . e($rev['prodi']) : '' ?>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-2 text-warning small" aria-label="Rating <?= (int) $rev['rating'] ?> dari 5">
+                                            <?php for ($s = 1; $s <= 5; $s++): ?>
+                                                <i class="bi <?= $s <= (int) $rev['rating'] ? 'bi-star-fill' : 'bi-star text-muted' ?>"></i>
+                                            <?php endfor; ?>
+                                        </div>
+
+                                        <?php if (!empty($rev['job_position']) || !empty($rev['company_name'])): ?>
+                                            <div class="mb-2">
+                                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle text-wrap text-start fw-medium">
+                                                    <i class="bi bi-briefcase-fill me-1"></i>
+                                                    Diterima<?= !empty($rev['job_position']) ? ': ' . e($rev['job_position']) : '' ?><?= !empty($rev['company_name']) ? ' di ' . e($rev['company_name']) : '' ?>
+                                                </span>
+                                            </div>
+                                        <?php endif; ?>
+
+                                        <p class="small text-secondary mb-3" style="white-space: pre-line;">
+                                            "<?= e($rev['comment']) ?>"
+                                        </p>
+
+                                        <div class="mt-auto small text-muted" style="font-size: 0.75rem;">
+                                            <i class="bi bi-calendar3 me-1"></i><?= e(format_date_id($rev['created_at'])) ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4">
+                        <h3 class="h6 fw-bold mb-2">Bagikan Pengalaman Anda</h3>
+                        <p class="small text-muted mb-3">Sudah mendapat pekerjaan atau magang dari portal ini? Tulis review Anda untuk memotivasi pencari kerja lainnya.</p>
+
+                        <?php if (!empty($reviewErrors)): ?>
+                            <div class="alert alert-danger small">
+                                <ul class="mb-0 ps-3">
+                                    <?php foreach ($reviewErrors as $rErr): ?>
+                                        <li><?= e($rErr) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if ($authUser && $authUser['role'] === 'user' && (int) $authUser['is_verified'] === 1): ?>
+                            <form method="POST" action="<?= e(base_url('index.php#review-pengguna')) ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="submit_review">
+
+                                <div class="mb-2">
+                                    <label for="review_rating" class="form-label small fw-semibold">Rating Kepuasan</label>
+                                    <select id="review_rating" name="rating" class="form-select form-select-sm" required>
+                                        <option value="5" <?= $reviewForm['rating'] === 5 ? 'selected' : '' ?>>★★★★★ (5/5 - Sangat Membantu)</option>
+                                        <option value="4" <?= $reviewForm['rating'] === 4 ? 'selected' : '' ?>>★★★★☆ (4/5 - Bagus)</option>
+                                        <option value="3" <?= $reviewForm['rating'] === 3 ? 'selected' : '' ?>>★★★☆☆ (3/5 - Cukup)</option>
+                                        <option value="2" <?= $reviewForm['rating'] === 2 ? 'selected' : '' ?>>★★☆☆☆ (2/5 - Kurang)</option>
+                                        <option value="1" <?= $reviewForm['rating'] === 1 ? 'selected' : '' ?>>★☆☆☆☆ (1/5 - Buruk)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label for="review_position" class="form-label small fw-semibold">Posisi yang Didapat (Opsional)</label>
+                                    <input type="text" id="review_position" name="job_position" class="form-control form-control-sm" value="<?= e($reviewForm['job_position']) ?>" placeholder="Mis. Apoteker / Staf IT">
+                                </div>
+                                <div class="mb-2">
+                                    <label for="review_company" class="form-label small fw-semibold">Nama Perusahaan (Opsional)</label>
+                                    <input type="text" id="review_company" name="company_name" class="form-control form-control-sm" value="<?= e($reviewForm['company_name']) ?>" placeholder="Mis. RS Anwar Medika">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="review_comment" class="form-label small fw-semibold">Komentar / Ulasan <span class="text-danger">*</span></label>
+                                    <textarea id="review_comment" name="comment" rows="3" class="form-control form-control-sm" required minlength="5" placeholder="Ceritakan pengalaman Anda..."><?= e($reviewForm['comment']) ?></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-uam btn-sm w-100">
+                                    <i class="bi bi-send me-1"></i> Kirim Review
+                                </button>
+                            </form>
+                        <?php elseif ($authUser && $authUser['role'] === 'user'): ?>
+                            <div class="alert alert-warning small mb-2">
+                                Akun Anda belum terverifikasi. Verifikasi akun terlebih dahulu untuk mengirim review.
+                            </div>
+                            <a href="<?= e(base_url('user/profile.php')) ?>" class="btn btn-outline-warning btn-sm w-100">Cek Status Verifikasi</a>
+                        <?php elseif ($authUser): ?>
+                            <div class="alert alert-info small mb-0">
+                                Anda masuk sebagai pengelola. Review hanya dikirim oleh akun pengguna (Mahasiswa / Alumni / Umum).
+                            </div>
+                        <?php else: ?>
+                            <div class="d-grid gap-2">
+                                <a href="<?= e(base_url('login.php')) ?>" class="btn btn-uam btn-sm">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Masuk untuk Tulis Review
+                                </a>
+                                <a href="<?= e(base_url('register.php')) ?>" class="btn btn-outline-secondary btn-sm">Daftar Akun</a>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 </div>
 
 <?php
-$showFraudFlyer = ($search === '' && $category === 0 && $audience === '' && $status === '' && !isset($_GET['auth_required']));
+$showFraudFlyer = (!$hasActiveFilter && !$showAll && !isset($_GET['auth_required']));
 if ($showFraudFlyer):
 ?>
 <!-- Flyer Peringatan Lowongan Kerja Palsu (Tampil 5 Detik) -->

@@ -412,3 +412,75 @@ main {
         transform: scaleX(0);
     }
 }
+
+/* Bidang Pekerjaan Terpopuler */
+.popular-categories-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (max-width: 1199.98px) {
+    .popular-categories-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .popular-categories-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 479.98px) {
+    .popular-categories-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.popular-category-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    min-height: 92px;
+    text-decoration: none;
+    color: #0f172a;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.popular-category-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--uam-accent);
+    box-shadow: 0 10px 22px rgba(15, 76, 92, 0.08);
+    color: var(--uam-primary);
+}
+
+.popular-category-card.is-active {
+    border-color: var(--uam-primary);
+    background-color: #f0fdfa;
+}
+
+/* Review Pengguna Cards */
+.review-card {
+    border: 1px solid var(--uam-card-border);
+    border-radius: 14px;
+    background-color: #ffffff;
+}
+
+.review-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--uam-primary), var(--uam-accent));
+    color: #ffffff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}

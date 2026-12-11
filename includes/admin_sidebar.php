@@ -50,6 +50,13 @@ $navItems = [
         'show'   => $isSuperAdmin,
     ],
     [
+        'label'  => 'Moderasi Review',
+        'href'   => base_url('admin/settings/reviews.php'),
+        'icon'   => 'bi-chat-square-quote',
+        'active' => str_contains($currentUri, '/admin/settings/reviews.php'),
+        'show'   => $isSuperAdmin,
+    ],
+    [
         'label'  => 'Pengaturan Website',
         'href'   => base_url('admin/settings/index.php'),
         'icon'   => 'bi-sliders',

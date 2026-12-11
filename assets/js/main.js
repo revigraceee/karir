@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let searchTimer = null;
         let activeController = null;
 
-        const runLiveSearch = function () {
+        const runLiveSearch = function (showAllMode) {
             if (!jobsContainer) return;
 
             const params = new URLSearchParams();
@@ -134,6 +134,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (stVal !== '') params.set('status', stVal);
 
             const hasFilter = qVal !== '' || (catVal && catVal !== '0') || audVal !== '' || stVal !== '';
+            if (!hasFilter && showAllMode === true) {
+                params.set('all', '1');
+            }
+
             const actionUrl = jobSearchForm.getAttribute('action') || 'index.php';
             const cleanUrl = params.toString() ? `${actionUrl}?${params.toString()}` : actionUrl;
 
@@ -150,7 +154,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(function (data) {
                     jobsContainer.innerHTML = data.html;
                     if (jobsCountBadge) {
-                        jobsCountBadge.textContent = data.count + ' Loker';
+                        jobsCountBadge.textContent = data.badge_text || (data.count + ' Loker');
                     }
                     if (jobsFilteredCount) {
                         jobsFilteredCount.textContent = data.count;
@@ -197,10 +201,41 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (categorySelectSearch) categorySelectSearch.value = '0';
                 if (audienceSelectSearch) audienceSelectSearch.value = '';
                 if (statusSelectSearch) statusSelectSearch.value = '';
-                runLiveSearch();
+                document.querySelectorAll('[data-popular-category]').forEach(function (el) {
+                    el.classList.remove('is-active');
+                });
+                runLiveSearch(false);
                 mainSearchInput.focus();
             });
         }
+
+        // Tombol "Lihat Lowongan Lainnya" / "Tampilkan Lebih Ringkas"
+        document.addEventListener('click', function (e) {
+            const toggleBtn = e.target.closest('[data-toggle-jobs-all]');
+            if (toggleBtn) {
+                e.preventDefault();
+                const showAllFlag = toggleBtn.getAttribute('data-toggle-jobs-all') === '1';
+                runLiveSearch(showAllFlag);
+            }
+        });
+
+        // Klik kartu "Bidang pekerjaan terpopuler" untuk langsung filter & scroll ke hasil
+        document.querySelectorAll('[data-popular-category]').forEach(function (card) {
+            card.addEventListener('click', function (e) {
+                if (!categorySelectSearch) return;
+                e.preventDefault();
+                const catId = card.getAttribute('data-popular-category') || '0';
+                categorySelectSearch.value = catId;
+                document.querySelectorAll('[data-popular-category]').forEach(function (el) {
+                    el.classList.toggle('is-active', el === card);
+                });
+                runLiveSearch();
+                const searchSection = document.getElementById('pencarian-loker');
+                if (searchSection) {
+                    searchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
 
         // Klik kata kunci pada running text untuk langsung mencari
         document.querySelectorAll('.search-quick-term').forEach(function (btn) {

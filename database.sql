@@ -75,6 +75,21 @@ CREATE TABLE IF NOT EXISTS site_settings (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 6. Tabel Review / Komentar Pengguna
+CREATE TABLE IF NOT EXISTS reviews (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    rating TINYINT(1) NOT NULL DEFAULT 5,
+    job_position VARCHAR(150) NULL,
+    company_name VARCHAR(150) NULL,
+    comment TEXT NOT NULL,
+    is_archived TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_reviews_archived (is_archived)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================
 -- SEED DATA AWAL
 -- Password default:
@@ -141,3 +156,7 @@ INSERT INTO site_settings (setting_key, setting_value) VALUES
 ('contact_email', 'karir@uam.ac.id'),
 ('contact_phone', '(031) 8972052'),
 ('contact_address', 'Jl. Raya By Pass Krian KM. 33, Semawut, Balongbendo, Sidoarjo, Jawa Timur');
+
+INSERT INTO reviews (user_id, rating, job_position, company_name, comment, is_archived) VALUES
+(4, 5, 'Junior Web Developer', 'PT Medika Digital Nusantara', 'Sangat terbantu dengan Portal Karir UAM! Informasinya jelas, tenggat waktu selalu terbarui otomatis, dan saya berhasil lolos magang hingga kontrak kerja.', 0),
+(3, 5, 'Asisten Farmasi Magang', 'RS Anwar Medika Sidoarjo', 'Lowongan yang ditampilkan sangat relevan dengan jurusan di UAM. Fitur simpan loker dan pengumuman resminya membantu saya mempersiapkan berkas tepat waktu.', 0);
