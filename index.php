@@ -76,14 +76,14 @@ if (!in_array($status, $allowedStatus, true)) {
 
 // Ambil daftar kategori untuk dropdown filter & bidang terpopuler
 $categories = $pdo->query('SELECT id, name FROM job_categories ORDER BY name ASC')->fetchAll();
-$popularCategories = $pdo->query('
+$popularCategories = $pdo->query("
     SELECT c.id, c.name, COUNT(j.id) AS total_jobs
     FROM job_categories c
-    LEFT JOIN jobs j ON j.category_id = c.id
+    LEFT JOIN jobs j ON j.category_id = c.id AND j.approval_status = 'approved'
     GROUP BY c.id, c.name
     ORDER BY total_jobs DESC, c.name ASC
     LIMIT 10
-')->fetchAll();
+")->fetchAll();
 
 // Ambil review pengguna yang aktif (tidak diarsipkan)
 $reviewSummary = $pdo->query('
@@ -101,8 +101,8 @@ $publishedReviews = $pdo->query('
     LIMIT 9
 ')->fetchAll();
 
-// Bangun query dinamis dengan prepared statement + Auto-Shift
-$where = [];
+// Bangun query dinamis dengan prepared statement + Auto-Shift (hanya loker disetujui)
+$where = ["j.approval_status = 'approved'"];
 $params = [];
 
 if ($search !== '') {
@@ -167,6 +167,7 @@ $stats = $pdo->query("
         SUM(CASE WHEN deadline >= CURDATE() THEN 1 ELSE 0 END) AS active_jobs,
         SUM(CASE WHEN deadline < CURDATE() THEN 1 ELSE 0 END) AS expired_jobs
     FROM jobs
+    WHERE approval_status = 'approved'
 ")->fetch();
 
 // Ambil daftar ID loker yang di-bookmark user (jika user terverifikasi login)
@@ -420,6 +421,9 @@ include __DIR__ . '/includes/header.php';
                         </div>
                         <div class="d-flex flex-wrap gap-2 flex-shrink-0">
                             <?php if (in_array($authUser['role'], ['admin', 'superadmin'], true)): ?>
+                                <a href="<?= e(base_url('admin/jobs/create.php')) ?>" class="btn btn-outline-primary btn-sm px-3 py-2 rounded-3">
+                                    <i class="bi bi-plus-circle me-1"></i> Bagikan Loker
+                                </a>
                                 <a href="<?= e(base_url('admin/dashboard.php')) ?>" class="btn btn-uam btn-sm px-3 py-2 rounded-3">
                                     <i class="bi bi-speedometer2 me-1"></i> Dashboard Pengelola
                                 </a>

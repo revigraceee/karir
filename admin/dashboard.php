@@ -13,8 +13,9 @@ $isSuperAdmin = $adminUser['role'] === 'superadmin';
 $jobStats = $pdo->query("
     SELECT
         COUNT(*) AS total,
-        SUM(CASE WHEN deadline >= CURDATE() THEN 1 ELSE 0 END) AS active_count,
-        SUM(CASE WHEN deadline < CURDATE() THEN 1 ELSE 0 END) AS expired_count
+        SUM(CASE WHEN approval_status = 'approved' AND deadline >= CURDATE() THEN 1 ELSE 0 END) AS active_count,
+        SUM(CASE WHEN approval_status = 'approved' AND deadline < CURDATE() THEN 1 ELSE 0 END) AS expired_count,
+        SUM(CASE WHEN approval_status = 'pending' THEN 1 ELSE 0 END) AS pending_approval_count
     FROM jobs
 ")->fetch();
 
@@ -130,6 +131,18 @@ include __DIR__ . '/../includes/admin_sidebar.php';
         </table>
     </div>
 </div>
+
+<?php if ((int) ($jobStats['pending_approval_count'] ?? 0) > 0): ?>
+    <div class="alert alert-warning border-0 shadow-sm rounded-4 mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="small">
+            <i class="bi bi-megaphone me-2"></i>
+            Terdapat <strong><?= (int) $jobStats['pending_approval_count'] ?></strong> kiriman info loker dari pengguna luar yang menunggu persetujuan.
+        </div>
+        <a href="<?= e(base_url('admin/jobs/index.php?approval=pending')) ?>" class="btn btn-warning btn-sm fw-semibold">
+            Tinjau Kiriman Loker
+        </a>
+    </div>
+<?php endif; ?>
 
 <?php if ($isSuperAdmin && (int) ($userStats['pending_users'] ?? 0) > 0): ?>
     <div class="alert alert-warning border-0 shadow-sm rounded-4 mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">

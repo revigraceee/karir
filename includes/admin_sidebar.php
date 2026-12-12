@@ -25,7 +25,21 @@ $navItems = [
         'label'  => 'Manajemen Loker',
         'href'   => base_url('admin/jobs/index.php'),
         'icon'   => 'bi-briefcase',
-        'active' => str_contains($currentUri, '/admin/jobs/'),
+        'active' => str_contains($currentUri, '/admin/jobs/') && !str_contains($currentUri, '/admin/jobs/create.php') && !str_contains($currentUri, 'approval=pending'),
+        'show'   => true,
+    ],
+    [
+        'label'  => 'Bagikan Loker Baru',
+        'href'   => base_url('admin/jobs/create.php'),
+        'icon'   => 'bi-plus-circle',
+        'active' => str_contains($currentUri, '/admin/jobs/create.php'),
+        'show'   => true,
+    ],
+    [
+        'label'  => 'Kiriman Loker User',
+        'href'   => base_url('admin/jobs/index.php?approval=pending'),
+        'icon'   => 'bi-megaphone',
+        'active' => str_contains($currentUri, 'approval=pending'),
         'show'   => true,
     ],
     [

@@ -20,6 +20,7 @@ $siteSettings = $siteSettings ?? get_site_settings($pdo);
                 <ul class="list-unstyled small d-grid gap-2">
                     <li><a href="<?= e(base_url('index.php')) ?>">Daftar Lowongan</a></li>
                     <li><a href="<?= e(base_url('tips_hrd.php')) ?>">Tips &amp; Trik Dilirik HRD</a></li>
+                    <li><a href="<?= e(base_url('bagikan_loker.php')) ?>">Bagikan Info Loker</a></li>
                     <li><a href="<?= e(base_url('register.php')) ?>">Registrasi Pengguna</a></li>
                     <li><a href="<?= e(base_url('login.php')) ?>">Login Mahasiswa / Alumni / Umum</a></li>
                     <li><a href="<?= e(base_url('admin/login.php')) ?>">Portal Pengelola (Admin)</a></li>

@@ -68,6 +68,12 @@ if (!$job) {
     redirect('index.php');
 }
 
+$isOwnerOrAdmin = in_array($authUser['role'], ['admin', 'superadmin'], true) || ((int) $authUser['id'] === (int) $job['created_by']);
+if (($job['approval_status'] ?? 'approved') !== 'approved' && !$isOwnerOrAdmin) {
+    set_flash('warning', 'Lowongan kerja ini belum disetujui untuk tayang ke publik.');
+    redirect('index.php');
+}
+
 $isExpired = $job['status_loker'] === 'berakhir';
 $sisaHari = (int) $job['sisa_hari'];
 
@@ -167,6 +173,13 @@ include __DIR__ . '/includes/header.php';
                             </div>
                         </div>
                     </div>
+
+                    <?php if (($job['approval_status'] ?? 'approved') !== 'approved'): ?>
+                        <div class="alert alert-warning border-0 rounded-3 mb-4">
+                            <i class="bi bi-hourglass-split me-2"></i>
+                            Status lowongan ini: <strong><?= ($job['approval_status'] ?? '') === 'rejected' ? 'Ditolak' : 'Menunggu Persetujuan Admin' ?></strong> (belum tayang di halaman publik).
+                        </div>
+                    <?php endif; ?>
 
                     <?php if ($isExpired): ?>
                         <div class="alert alert-danger border-0 rounded-3 mb-4">

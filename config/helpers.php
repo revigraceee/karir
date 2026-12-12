@@ -561,3 +561,133 @@ function user_category_label(?string $category): string
         default     => '-',
     };
 }
+
+/**
+ * Badge HTML status persetujuan loker kontribusi pengguna luar.
+ */
+function approval_status_badge(string $status): string
+{
+    return match ($status) {
+        'pending'  => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-hourglass-split me-1"></i>Menunggu Review</span>',
+        'rejected' => '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Ditolak</span>',
+        default    => '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Disetujui &amp; Tayang</span>',
+    };
+}
+
+/**
+ * Memvalidasi & menyiapkan payload form tambah/edit lowongan kerja beserta upload logo & thumbnail.
+ *
+ * @return array{errors: string[], data: array<string, mixed>, form: array<string, string>}
+ */
+function prepare_job_submission(array $post, array $files, ?array $existingJob = null): array
+{
+    $errors = [];
+    $oldThumb = (string) ($existingJob['thumbnail'] ?? '');
+    $wasThumbUrl = $oldThumb !== '' && preg_match('#^https?://#i', $oldThumb);
+
+    $form = [
+        'title'           => trim($post['title'] ?? ''),
+        'company_name'    => trim($post['company_name'] ?? ''),
+        'location'        => trim($post['location'] ?? ''),
+        'job_type'        => trim($post['job_type'] ?? 'Full-Time'),
+        'salary_range'    => trim($post['salary_range'] ?? ''),
+        'category_id'     => trim($post['category_id'] ?? ''),
+        'target_audience' => trim($post['target_audience'] ?? 'semua'),
+        'description'     => trim($post['description'] ?? ''),
+        'requirements'    => trim($post['requirements'] ?? ''),
+        'skills'          => trim($post['skills'] ?? ''),
+        'benefits'        => trim($post['benefits'] ?? ''),
+        'company_info'    => trim($post['company_info'] ?? ''),
+        'apply_url'       => trim($post['apply_url'] ?? ''),
+        'deadline'        => trim($post['deadline'] ?? ''),
+        'thumbnail_source'=> ($post['thumbnail_source'] ?? 'upload') === 'url' ? 'url' : 'upload',
+        'thumbnail_url'   => trim($post['thumbnail_url'] ?? ''),
+    ];
+
+    if ($form['title'] === '') {
+        $errors[] = 'Judul posisi wajib diisi.';
+    }
+    if ($form['company_name'] === '') {
+        $errors[] = 'Nama perusahaan / instansi wajib diisi.';
+    }
+    if ($form['location'] === '') {
+        $errors[] = 'Lokasi wajib diisi.';
+    }
+    if (!in_array($form['target_audience'], ['semua', 'umum', 'alumni', 'mahasiswa'], true)) {
+        $errors[] = 'Target pelamar tidak valid.';
+    }
+    if ($form['description'] === '') {
+        $errors[] = 'Deskripsi pekerjaan wajib diisi.';
+    }
+    if ($form['requirements'] === '') {
+        $errors[] = 'Kualifikasi dan persyaratan wajib diisi.';
+    }
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $form['deadline'])) {
+        $errors[] = 'Format tanggal tenggat waktu tidak valid.';
+    }
+
+    $extraFields = extract_job_extra_fields($post, $errors);
+
+    $logoPath = $existingJob['company_logo'] ?? null;
+    if (empty($errors) && isset($files['company_logo']) && $files['company_logo']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $uploadResult = upload_image($files['company_logo'], 'logos');
+        if (!$uploadResult['success']) {
+            $errors[] = $uploadResult['error'];
+        } else {
+            if ($existingJob) {
+                delete_uploaded_file($existingJob['company_logo']);
+            }
+            $logoPath = $uploadResult['path'];
+        }
+    } elseif (empty($errors) && $existingJob && isset($post['remove_logo'])) {
+        delete_uploaded_file($existingJob['company_logo']);
+        $logoPath = null;
+    }
+
+    $thumbnailPath = $existingJob['thumbnail'] ?? null;
+    if (empty($errors)) {
+        if ($existingJob && isset($post['remove_thumbnail'])) {
+            delete_uploaded_file($existingJob['thumbnail']);
+            $thumbnailPath = null;
+        } else {
+            $thumbRes = process_thumbnail_input(
+                $form['thumbnail_source'],
+                $files['thumbnail_file'] ?? [],
+                $form['thumbnail_url']
+            );
+            if (!$thumbRes['success']) {
+                $errors[] = $thumbRes['error'];
+            } elseif ($thumbRes['has_new']) {
+                if ($existingJob && $thumbRes['path'] !== $existingJob['thumbnail']) {
+                    delete_uploaded_file($existingJob['thumbnail']);
+                }
+                $thumbnailPath = $thumbRes['path'];
+            } elseif ($existingJob && $form['thumbnail_source'] === 'url' && $form['thumbnail_url'] === '' && $wasThumbUrl) {
+                $thumbnailPath = null;
+            }
+        }
+    }
+
+    return [
+        'errors' => $errors,
+        'form'   => $form,
+        'data'   => [
+            'category_id'     => ($form['category_id'] !== '' && ctype_digit($form['category_id'])) ? (int) $form['category_id'] : null,
+            'title'           => $form['title'],
+            'company_name'    => $form['company_name'],
+            'company_logo'    => $logoPath,
+            'thumbnail'       => $thumbnailPath,
+            'location'        => $form['location'],
+            'job_type'        => $extraFields['job_type'],
+            'salary_range'    => $extraFields['salary_range'],
+            'target_audience' => $form['target_audience'],
+            'description'     => $form['description'],
+            'requirements'    => $form['requirements'],
+            'skills'          => $extraFields['skills'],
+            'benefits'        => $extraFields['benefits'],
+            'company_info'    => $extraFields['company_info'],
+            'apply_url'       => $form['apply_url'] !== '' ? $form['apply_url'] : null,
+            'deadline'        => $form['deadline'],
+        ],
+    ];
+}

@@ -54,11 +54,14 @@ CREATE TABLE IF NOT EXISTS jobs (
     company_info TEXT NULL,
     apply_url VARCHAR(255) NULL,
     deadline DATE NOT NULL,
+    approval_status ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved',
+    rejection_note VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES job_categories(id) ON DELETE SET NULL,
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE,
-    INDEX idx_deadline (deadline)
+    INDEX idx_deadline (deadline),
+    INDEX idx_approval_status (approval_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Tabel Bookmark Loker (Fitur Manajemen Informasi User)

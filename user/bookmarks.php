@@ -33,7 +33,7 @@ $stmt = $pdo->prepare("
     FROM bookmarks b
     INNER JOIN jobs j ON b.job_id = j.id
     LEFT JOIN job_categories c ON j.category_id = c.id
-    WHERE b.user_id = ?
+    WHERE b.user_id = ? AND j.approval_status = 'approved'
     ORDER BY
         (j.deadline < CURDATE()) ASC,
         b.created_at DESC

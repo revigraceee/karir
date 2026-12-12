@@ -57,6 +57,21 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
                         <i class="bi bi-lightbulb me-1"></i> Tips HRD
                     </a>
                 </li>
+                <?php
+                $isShareJobPage = in_array($currentScript, ['bagikan_loker.php', 'my_jobs.php', 'submit_job.php', 'edit_job.php'], true);
+                if ($authUser && in_array($authUser['role'], ['admin', 'superadmin'], true)) {
+                    $shareJobUrl = base_url('admin/jobs/create.php');
+                } elseif ($authUser && $authUser['role'] === 'user') {
+                    $shareJobUrl = base_url('user/my_jobs.php');
+                } else {
+                    $shareJobUrl = base_url('bagikan_loker.php');
+                }
+                ?>
+                <li class="nav-item">
+                    <a class="nav-link <?= $isShareJobPage ? 'active fw-semibold text-primary' : '' ?>" href="<?= e($shareJobUrl) ?>">
+                        <i class="bi bi-megaphone me-1"></i> Bagikan Loker
+                    </a>
+                </li>
                 <?php if ($authUser && $authUser['role'] === 'user'): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentScript === 'bookmarks.php' ? 'active fw-semibold text-primary' : '' ?>" href="<?= e(base_url('user/bookmarks.php')) ?>">

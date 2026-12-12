@@ -9,8 +9,37 @@ require_once __DIR__ . '/../../config/auth.php';
 
 $adminUser = requireAdmin();
 
+// Proses persetujuan / penolakan kiriman loker dari user luar
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
+    $action = $_POST['action'] ?? '';
+    $targetId = (int) ($_POST['job_id'] ?? 0);
+
+    $chk = $pdo->prepare('SELECT id, title FROM jobs WHERE id = ? LIMIT 1');
+    $chk->execute([$targetId]);
+    $targetJob = $chk->fetch();
+
+    if ($targetJob) {
+        if ($action === 'approve_job') {
+            $upd = $pdo->prepare('UPDATE jobs SET approval_status = "approved", rejection_note = NULL WHERE id = ?');
+            $upd->execute([$targetId]);
+            set_flash('success', 'Lowongan "' . $targetJob['title'] . '" telah disetujui dan ditayangkan ke publik.');
+        } elseif ($action === 'reject_job') {
+            $note = trim($_POST['rejection_note'] ?? '');
+            if ($note === '') {
+                $note = 'Informasi belum memenuhi standar verifikasi Portal Karir UAM.';
+            }
+            $upd = $pdo->prepare('UPDATE jobs SET approval_status = "rejected", rejection_note = ? WHERE id = ?');
+            $upd->execute([mb_substr($note, 0, 255), $targetId]);
+            set_flash('info', 'Lowongan "' . $targetJob['title'] . '" ditolak.');
+        }
+    }
+    redirect('admin/jobs/index.php');
+}
+
 $search = trim($_GET['q'] ?? '');
 $statusFilter = trim($_GET['status'] ?? '');
+$approvalFilter = trim($_GET['approval'] ?? '');
 
 $where = [];
 $params = [];
@@ -29,6 +58,11 @@ if ($statusFilter === 'aktif') {
     $where[] = 'j.deadline < CURDATE()';
 }
 
+if (in_array($approvalFilter, ['pending', 'approved', 'rejected'], true)) {
+    $where[] = 'j.approval_status = ?';
+    $params[] = $approvalFilter;
+}
+
 $whereSql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
 
 $stmt = $pdo->prepare("
@@ -36,13 +70,14 @@ $stmt = $pdo->prepare("
         j.*,
         c.name AS category_name,
         u.name AS creator_name,
+        u.role AS creator_role,
         CASE WHEN j.deadline >= CURDATE() THEN 'aktif' ELSE 'berakhir' END AS status_loker,
         DATEDIFF(j.deadline, CURDATE()) AS sisa_hari
     FROM jobs j
     LEFT JOIN job_categories c ON j.category_id = c.id
     LEFT JOIN users u ON j.created_by = u.id
     {$whereSql}
-    ORDER BY (j.deadline < CURDATE()) ASC, j.created_at DESC
+    ORDER BY (j.approval_status = 'pending') DESC, (j.deadline < CURDATE()) ASC, j.created_at DESC
 ");
 $stmt->execute($params);
 $jobs = $stmt->fetchAll();
@@ -64,17 +99,25 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
 <div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body">
         <form method="GET" action="<?= e(base_url('admin/jobs/index.php')) ?>" class="row g-2 align-items-center">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <input type="text" name="q" class="form-control" placeholder="Cari posisi, perusahaan, atau lokasi..." value="<?= e($search) ?>">
             </div>
             <div class="col-md-3">
                 <select name="status" class="form-select">
-                    <option value="">Semua Status</option>
+                    <option value="">Semua Status Tenggat</option>
                     <option value="aktif" <?= $statusFilter === 'aktif' ? 'selected' : '' ?>>Aktif</option>
                     <option value="berakhir" <?= $statusFilter === 'berakhir' ? 'selected' : '' ?>>Berakhir</option>
                 </select>
             </div>
-            <div class="col-md-3 d-flex gap-2">
+            <div class="col-md-3">
+                <select name="approval" class="form-select">
+                    <option value="">Semua Persetujuan</option>
+                    <option value="pending" <?= $approvalFilter === 'pending' ? 'selected' : '' ?>>Menunggu Review</option>
+                    <option value="approved" <?= $approvalFilter === 'approved' ? 'selected' : '' ?>>Disetujui</option>
+                    <option value="rejected" <?= $approvalFilter === 'rejected' ? 'selected' : '' ?>>Ditolak</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
                 <button type="submit" class="btn btn-uam flex-grow-1">Filter</button>
                 <a href="<?= e(base_url('admin/jobs/index.php')) ?>" class="btn btn-outline-secondary">Reset</a>
             </div>
@@ -121,6 +164,12 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                                             <?php endif; ?>
                                         </div>
                                         <div class="text-muted"><?= e($job['company_name']) ?> • <?= e($job['location']) ?></div>
+                                        <?php if (($job['creator_role'] ?? '') === 'user'): ?>
+                                            <div class="mt-1">
+                                                <span class="badge bg-light text-dark border">Kontribusi: <?= e($job['creator_name'] ?? 'User') ?></span>
+                                                <?= approval_status_badge($job['approval_status'] ?? 'approved') ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </td>
@@ -137,7 +186,27 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                                 <?php endif; ?>
                             </td>
                             <td class="text-end">
-                                <div class="d-inline-flex gap-1">
+                                <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                    <?php if (($job['approval_status'] ?? 'approved') === 'pending' || ($job['approval_status'] ?? 'approved') === 'rejected'): ?>
+                                        <form method="POST" action="<?= e(base_url('admin/jobs/index.php')) ?>" class="d-inline">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="approve_job">
+                                            <input type="hidden" name="job_id" value="<?= (int) $job['id'] ?>">
+                                            <button type="submit" class="btn btn-success btn-sm" title="Setujui & Tayangkan">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if (($job['approval_status'] ?? 'approved') === 'pending'): ?>
+                                        <form method="POST" action="<?= e(base_url('admin/jobs/index.php')) ?>" class="d-inline">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="reject_job">
+                                            <input type="hidden" name="job_id" value="<?= (int) $job['id'] ?>">
+                                            <button type="submit" class="btn btn-outline-warning btn-sm" data-confirm="Tolak pengajuan lowongan ini?" title="Tolak">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
                                     <a href="<?= e(base_url('job_detail.php?id=' . (int) $job['id'])) ?>" class="btn btn-outline-secondary btn-sm" target="_blank" title="Lihat Publik">
                                         <i class="bi bi-eye"></i>
                                     </a>
