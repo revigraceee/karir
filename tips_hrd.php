@@ -53,12 +53,15 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <section class="uam-hero py-5">
-    <div class="container py-lg-2">
-        <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill mb-3">
-            <i class="bi bi-lightbulb-fill me-1"></i> Panduan Karir <?= e($siteSettings['site_name']) ?>
-        </span>
-        <h1 class="display-6 fw-bold mb-2">Tips &amp; Trik Supaya Dilirik HRD</h1>
-        <p class="lead text-white-50 mb-0" style="max-width: 46rem;">
+    <div class="uam-hero-soft-glow" aria-hidden="true"></div>
+    <div class="container uam-hero-content py-lg-2">
+        <div class="hero-eyebrow mb-3">
+            <span class="hero-live-dot"></span>
+            <span><i class="bi bi-lightbulb-fill me-1"></i>Panduan Karir <?= e($siteSettings['site_name']) ?></span>
+        </div>
+        <h1 class="hero-display-title mb-2">Tips &amp; Trik Supaya Dilirik HRD</h1>
+        <div class="hero-accent-bar mb-3"></div>
+        <p class="text-secondary mb-0" style="max-width: 46rem; font-size: 1.03rem;">
             Panduan praktis bagi Mahasiswa UAM, Alumni, dan Pencari Kerja untuk meningkatkan peluang lolos seleksi administrasi hingga tahap wawancara.
         </p>
     </div>

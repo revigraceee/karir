@@ -307,60 +307,170 @@ if (($_GET['ajax'] ?? '') === '1') {
     exit;
 }
 
-$heroBgStyle = '';
-$heroClass = 'uam-hero';
-if (!empty($siteSettings['hero_banner'])) {
-    $heroClass .= ' uam-hero-with-bg';
-    $heroBgStyle = 'style="background-image: url(\'' . e(base_url($siteSettings['hero_banner'])) . '\');"';
-}
-
 include __DIR__ . '/includes/header.php';
 ?>
 
-<section class="<?= $heroClass ?>" <?= $heroBgStyle ?>>
-    <div class="<?= !empty($siteSettings['hero_banner']) ? 'uam-hero-overlay' : '' ?> py-5">
-        <div class="container py-lg-3">
-            <div class="row align-items-center gy-4">
-                <div class="col-lg-8">
-                    <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill mb-3">
-                        <i class="bi bi-mortarboard-fill me-1"></i> <?= e($siteSettings['site_tagline']) ?>
-                    </span>
-                    <h1 class="display-6 fw-bold mb-3"><?= e($siteSettings['hero_title']) ?></h1>
-                    <p class="lead text-white-50 mb-4" style="max-width: 44rem;">
-                        <?= e($siteSettings['hero_subtitle']) ?>
-                    </p>
-                    <div class="d-flex flex-wrap gap-3 small">
-                        <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2">
-                            <span class="fw-bold fs-5 d-block"><?= (int) ($stats['active_jobs'] ?? 0) ?></span>
-                            <span class="text-white-50">Loker Aktif</span>
+<section class="uam-hero pt-4 pt-lg-5 pb-4">
+    <div class="uam-hero-soft-glow" aria-hidden="true"></div>
+    <img src="<?= e(base_url('assets/images/uam-building.png')) ?>"
+         alt="Gedung Universitas Anwar Medika"
+         class="uam-hero-building-bg">
+
+    <div class="container uam-hero-content pt-lg-2">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-6">
+                <div class="hero-eyebrow mb-3">
+                    <span class="hero-live-dot"></span>
+                    <span><i class="bi bi-mortarboard-fill me-1"></i><?= e($siteSettings['site_tagline']) ?></span>
+                </div>
+
+                <h1 class="hero-display-title mb-3"><?= e($siteSettings['hero_title']) ?></h1>
+                <div class="hero-accent-bar mb-3"></div>
+
+                <p class="text-secondary mb-4" style="max-width: 36rem; font-size: 1.03rem; line-height: 1.65;">
+                    <?= e($siteSettings['hero_subtitle']) ?>
+                </p>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                    <a href="#pencarian-loker" class="btn btn-hero-green" data-focus-target="q">
+                        Cari Lowongan <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="<?= e(base_url('index.php?audience=mahasiswa#pencarian-loker')) ?>" class="hero-audience-pill" data-hero-audience="mahasiswa">
+                            <i class="bi bi-mortarboard text-success"></i> Mahasiswa
+                        </a>
+                        <a href="<?= e(base_url('index.php?audience=alumni#pencarian-loker')) ?>" class="hero-audience-pill" data-hero-audience="alumni">
+                            <i class="bi bi-award text-success"></i> Alumni
+                        </a>
+                        <a href="<?= e(base_url('index.php?audience=umum#pencarian-loker')) ?>" class="hero-audience-pill" data-hero-audience="umum">
+                            <i class="bi bi-globe2 text-success"></i> Umum
+                        </a>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 gap-sm-3 small mb-4">
+                    <div class="hero-stat-pill">
+                        <span class="hero-stat-icon bg-success-subtle text-success">
+                            <i class="bi bi-briefcase-fill"></i>
+                        </span>
+                        <div>
+                            <span class="fw-bold fs-5 d-block lh-1 mb-1"><?= (int) ($stats['active_jobs'] ?? 0) ?></span>
+                            <span class="text-muted">Loker Aktif</span>
                         </div>
-                        <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2">
-                            <span class="fw-bold fs-5 d-block"><?= (int) ($stats['expired_jobs'] ?? 0) ?></span>
-                            <span class="text-white-50">Loker Berakhir</span>
+                    </div>
+                    <div class="hero-stat-pill">
+                        <span class="hero-stat-icon bg-warning-subtle text-warning-emphasis">
+                            <i class="bi bi-clock-history"></i>
+                        </span>
+                        <div>
+                            <span class="fw-bold fs-5 d-block lh-1 mb-1"><?= (int) ($stats['expired_jobs'] ?? 0) ?></span>
+                            <span class="text-muted">Loker Berakhir</span>
                         </div>
-                        <div class="bg-white bg-opacity-10 rounded-3 px-3 py-2">
-                            <span class="fw-bold fs-5 d-block"><?= count($categories) ?></span>
-                            <span class="text-white-50">Bidang Karir</span>
+                    </div>
+                    <div class="hero-stat-pill">
+                        <span class="hero-stat-icon bg-primary-subtle text-primary">
+                            <i class="bi bi-grid-fill"></i>
+                        </span>
+                        <div>
+                            <span class="fw-bold fs-5 d-block lh-1 mb-1"><?= count($categories) ?></span>
+                            <span class="text-muted">Bidang Karir</span>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-4 text-lg-end">
-                    <?php if (!$authUser): ?>
-                        <?php $authRequired = isset($_GET['auth_required']); ?>
-                        <div id="auth-gate-card" class="bg-white text-dark rounded-4 p-4 shadow text-start auth-gate-card <?= $authRequired ? 'auth-gate-highlight' : '' ?>">
+
+                <?php if (!$authUser): ?>
+                    <?php $authRequired = isset($_GET['auth_required']); ?>
+                    <div id="auth-gate-card" class="auth-gate-card <?= $authRequired ? 'auth-gate-highlight' : '' ?>">
+                        <div class="auth-gate-ribbon"></div>
+                        <div class="p-3 p-sm-4">
                             <div id="auth-gate-notice" class="alert alert-warning small py-2 px-3 mb-3 <?= $authRequired ? '' : 'd-none' ?>">
                                 <i class="bi bi-lock-fill me-1"></i>Silakan masuk atau daftar terlebih dahulu untuk membuka lowongan kerja.
                             </div>
-                            <h6 class="fw-bold mb-2">Bergabung di Portal Karir UAM</h6>
-                            <p class="small text-muted mb-3">
-                                Daftar sebagai Mahasiswa, Alumni UAM, atau Masyarakat Umum untuk menyimpan loker favorit dan mengakses panduan lamaran khusus.
-                            </p>
-                            <div class="d-grid gap-2">
-                                <a href="<?= e(base_url('register.php')) ?>" class="btn btn-uam">Daftar Sekarang</a>
-                                <a href="<?= e(base_url('login.php')) ?>" id="auth-gate-login-btn" class="btn btn-outline-secondary btn-sm">Sudah Punya Akun? Masuk</a>
+                            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="auth-gate-icon">
+                                        <i class="bi bi-person-workspace"></i>
+                                    </span>
+                                    <div>
+                                        <h2 class="h6 fw-bold mb-1">Bergabung di <?= e($siteSettings['site_name']) ?></h2>
+                                        <p class="small text-muted mb-0">Daftar atau masuk untuk membuka detail &amp; menyimpan loker favorit.</p>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                                    <a href="<?= e(base_url('register.php')) ?>" class="btn btn-uam-gradient btn-sm px-3 py-2 rounded-3">
+                                        Daftar Sekarang
+                                    </a>
+                                    <a href="<?= e(base_url('login.php')) ?>" id="auth-gate-login-btn" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3">
+                                        Sudah Punya Akun? Masuk
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    <?php endif; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="hero-welcome-card p-3 p-sm-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <span class="auth-gate-icon">
+                                <i class="bi bi-person-check-fill"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="small text-muted">Selamat Datang,</div>
+                                <div class="fw-bold text-truncate"><?= e($authUser['name']) ?></div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                            <?php if (in_array($authUser['role'], ['admin', 'superadmin'], true)): ?>
+                                <a href="<?= e(base_url('admin/dashboard.php')) ?>" class="btn btn-uam btn-sm px-3 py-2 rounded-3">
+                                    <i class="bi bi-speedometer2 me-1"></i> Dashboard Pengelola
+                                </a>
+                            <?php else: ?>
+                                <a href="<?= e(base_url('user/bookmarks.php')) ?>" class="btn btn-uam btn-sm px-3 py-2 rounded-3">
+                                    <i class="bi bi-bookmark-heart me-1"></i> Loker Tersimpan
+                                </a>
+                                <a href="<?= e(base_url('user/profile.php')) ?>" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3">
+                                    <i class="bi bi-person-circle me-1"></i> Profil
+                                </a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual-stage">
+                    <!-- Organic Green Shapes matching reference -->
+                    <svg class="hero-blob-svg" viewBox="0 0 540 430" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M126 392C72 340 44 268 78 190C112 112 204 54 302 62C400 70 484 140 486 244C488 336 416 408 310 416C220 422 172 436 126 392Z" fill="url(#uamGreenBlob)"/>
+                        <path d="M404 358C386 312 418 268 468 272C510 276 534 316 518 358C502 400 422 404 404 358Z" fill="#a3e635" opacity="0.72"/>
+                        <path d="M148 56L164 78M170 42L178 68" stroke="#2e7d19" stroke-width="3" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="uamGreenBlob" x1="120" y1="62" x2="460" y2="416" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#84cc16"/>
+                                <stop offset="0.55" stop-color="#4d9c20"/>
+                                <stop offset="1" stop-color="#1e6b14"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+
+                    <!-- Floating Cards -->
+                    <div class="hero-float-badge hero-float-badge-1">
+                        <span class="hero-float-badge-icon"><i class="bi bi-graph-up-arrow"></i></span>
+                        <span>Pengembangan<br>Karier</span>
+                    </div>
+                    <div class="hero-float-badge hero-float-badge-2">
+                        <span class="hero-float-badge-icon"><i class="bi bi-briefcase-fill"></i></span>
+                        <span>Kesempatan<br>Kerja Luas</span>
+                    </div>
+
+                    <!-- UAM Students in Orange Almamater Blazers -->
+                    <div class="hero-students-pair">
+                        <img src="<?= e(base_url('assets/images/student-2.png')) ?>"
+                             alt="Mahasiswa UAM"
+                             class="hero-student-img hero-student-left">
+                        <img src="<?= e(base_url('assets/images/student-1.png')) ?>"
+                             alt="Mahasiswa UAM dengan Tablet"
+                             class="hero-student-img hero-student-right">
+                    </div>
                 </div>
             </div>
         </div>
@@ -371,8 +481,8 @@ include __DIR__ . '/includes/header.php';
     <?= render_flash() ?>
 
     <?php if (!empty($siteSettings['announcement_text'])): ?>
-        <div class="alert alert-info border-0 shadow-sm d-flex align-items-start gap-2 rounded-3 mb-4" role="alert">
-            <i class="bi bi-megaphone-fill fs-5 text-info-emphasis mt-1"></i>
+        <div class="alert alert-info uam-announcement-box border-0 shadow-sm d-flex align-items-start gap-2 rounded-3 mb-4" role="alert">
+            <i class="bi bi-megaphone-fill fs-5 text-primary mt-1"></i>
             <div>
                 <strong class="d-block">Pengumuman Resmi</strong>
                 <span class="small"><?= e($siteSettings['announcement_text']) ?></span>

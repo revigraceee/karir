@@ -28,12 +28,17 @@ $form = [
     'title'              => $job['title'],
     'company_name'       => $job['company_name'],
     'location'           => $job['location'],
+    'job_type'           => $job['job_type'] ?: 'Full-Time',
+    'salary_range'       => (string) ($job['salary_range'] ?? ''),
     'category_id'        => (string) ($job['category_id'] ?? ''),
     'new_category'       => '',
     'edit_category_name' => '',
     'target_audience'    => $job['target_audience'],
     'description'        => $job['description'],
     'requirements'       => $job['requirements'],
+    'skills'             => (string) ($job['skills'] ?? ''),
+    'benefits'           => (string) ($job['benefits'] ?? ''),
+    'company_info'       => (string) ($job['company_info'] ?? ''),
     'apply_url'          => (string) ($job['apply_url'] ?? ''),
     'deadline'           => $job['deadline'],
     'thumbnail_source'   => $isThumbUrl ? 'url' : 'upload',
@@ -46,12 +51,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form['title'] = trim($_POST['title'] ?? '');
     $form['company_name'] = trim($_POST['company_name'] ?? '');
     $form['location'] = trim($_POST['location'] ?? '');
+    $form['job_type'] = trim($_POST['job_type'] ?? 'Full-Time');
+    $form['salary_range'] = trim($_POST['salary_range'] ?? '');
     $form['category_id'] = trim($_POST['category_id'] ?? '');
     $form['new_category'] = trim($_POST['new_category'] ?? '');
     $form['edit_category_name'] = trim($_POST['edit_category_name'] ?? '');
     $form['target_audience'] = trim($_POST['target_audience'] ?? 'semua');
     $form['description'] = trim($_POST['description'] ?? '');
     $form['requirements'] = trim($_POST['requirements'] ?? '');
+    $form['skills'] = trim($_POST['skills'] ?? '');
+    $form['benefits'] = trim($_POST['benefits'] ?? '');
+    $form['company_info'] = trim($_POST['company_info'] ?? '');
     $form['apply_url'] = trim($_POST['apply_url'] ?? '');
     $form['deadline'] = trim($_POST['deadline'] ?? '');
     $form['thumbnail_source'] = ($_POST['thumbnail_source'] ?? 'upload') === 'url' ? 'url' : 'upload';
@@ -119,6 +129,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    $extraFields = extract_job_extra_fields($_POST, $errors);
+
     $resolvedCategoryId = null;
     if (empty($errors)) {
         $resolvedCategoryId = resolve_job_category_from_post($pdo, $_POST, $errors);
@@ -127,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $upd = $pdo->prepare('
             UPDATE jobs
-            SET category_id = ?, title = ?, company_name = ?, company_logo = ?, thumbnail = ?, location = ?, target_audience = ?, description = ?, requirements = ?, apply_url = ?, deadline = ?
+            SET category_id = ?, title = ?, company_name = ?, company_logo = ?, thumbnail = ?, location = ?, job_type = ?, salary_range = ?, target_audience = ?, description = ?, requirements = ?, skills = ?, benefits = ?, company_info = ?, apply_url = ?, deadline = ?
             WHERE id = ?
         ');
         $upd->execute([
@@ -137,9 +149,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $logoPath,
             $thumbnailPath,
             $form['location'],
+            $extraFields['job_type'],
+            $extraFields['salary_range'],
             $form['target_audience'],
             $form['description'],
             $form['requirements'],
+            $extraFields['skills'],
+            $extraFields['benefits'],
+            $extraFields['company_info'],
             $form['apply_url'] !== '' ? $form['apply_url'] : null,
             $form['deadline'],
             $jobId,
@@ -201,14 +218,26 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                 </div>
 
                 <div class="col-md-4">
+                    <label for="job_type" class="form-label small fw-semibold">Tipe Pekerjaan <span class="text-danger">*</span></label>
+                    <select id="job_type" name="job_type" class="form-select" required>
+                        <?php foreach (['Full-Time', 'Part-Time', 'Magang / Part-Time', 'Magang', 'Kontrak', 'Freelance'] as $jt): ?>
+                            <option value="<?= e($jt) ?>" <?= $form['job_type'] === $jt ? 'selected' : '' ?>><?= e($jt) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="salary_range" class="form-label small fw-semibold">Kisaran Gaji</label>
+                    <input type="text" id="salary_range" name="salary_range" class="form-control" value="<?= e($form['salary_range']) ?>" placeholder="Mis. Rp 4.500.000 - Rp 6.000.000 / bulan">
+                </div>
+                <div class="col-md-4">
                     <label for="deadline" class="form-label small fw-semibold">Tanggal Tenggat Waktu <span class="text-danger">*</span></label>
                     <input type="date" id="deadline" name="deadline" class="form-control" value="<?= e($form['deadline']) ?>" required>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <label for="apply_url" class="form-label small fw-semibold">Tautan / Kontak Melamar</label>
                     <input type="text" id="apply_url" name="apply_url" class="form-control" value="<?= e($form['apply_url']) ?>">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <label for="company_logo" class="form-label small fw-semibold">Ganti Logo Perusahaan</label>
                     <input type="file" id="company_logo" name="company_logo" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                     <?php if (!empty($job['company_logo'])): ?>
@@ -275,6 +304,7 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                     <label for="requirements" class="form-label small fw-semibold">Kualifikasi &amp; Persyaratan <span class="text-danger">*</span></label>
                     <textarea id="requirements" name="requirements" rows="4" class="form-control" required><?= e($form['requirements']) ?></textarea>
                 </div>
+                <?php include __DIR__ . '/../../includes/job_detail_inputs.php'; ?>
             </div>
 
             <div class="mt-4 d-flex gap-2">

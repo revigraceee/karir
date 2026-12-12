@@ -506,6 +506,37 @@ function resolve_job_category_from_post(PDO $pdo, array $post, array &$errors): 
 }
 
 /**
+ * Mengambil dan memvalidasi field tambahan lowongan (tipe pekerjaan, gaji, skill, benefit, profil perusahaan).
+ *
+ * @return array{job_type: string, salary_range: ?string, skills: ?string, benefits: ?string, company_info: ?string}
+ */
+function extract_job_extra_fields(array $post, array &$errors): array
+{
+    $allowedTypes = ['Full-Time', 'Part-Time', 'Magang / Part-Time', 'Magang', 'Kontrak', 'Freelance'];
+    $jobType = trim($post['job_type'] ?? 'Full-Time');
+    if (!in_array($jobType, $allowedTypes, true)) {
+        $errors[] = 'Tipe pekerjaan tidak valid.';
+    }
+
+    $salaryRange = trim($post['salary_range'] ?? '');
+    if (mb_strlen($salaryRange) > 120) {
+        $errors[] = 'Kisaran gaji maksimal 120 karakter.';
+    }
+
+    $skills = trim($post['skills'] ?? '');
+    $benefits = trim($post['benefits'] ?? '');
+    $companyInfo = trim($post['company_info'] ?? '');
+
+    return [
+        'job_type'     => $jobType,
+        'salary_range' => $salaryRange !== '' ? $salaryRange : null,
+        'skills'       => $skills !== '' ? $skills : null,
+        'benefits'     => $benefits !== '' ? $benefits : null,
+        'company_info' => $companyInfo !== '' ? $companyInfo : null,
+    ];
+}
+
+/**
  * Label bahasa Indonesia untuk target pelamar loker.
  */
 function target_audience_label(string $audience): string

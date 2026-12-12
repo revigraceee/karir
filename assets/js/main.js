@@ -237,6 +237,21 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
+        // Klik pill jalur karir di Hero untuk langsung filter berdasarkan target pelamar
+        document.querySelectorAll('[data-hero-audience]').forEach(function (pill) {
+            pill.addEventListener('click', function (e) {
+                if (!audienceSelectSearch) return;
+                e.preventDefault();
+                const aud = pill.getAttribute('data-hero-audience') || '';
+                audienceSelectSearch.value = aud;
+                runLiveSearch();
+                const searchSection = document.getElementById('pencarian-loker');
+                if (searchSection) {
+                    searchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
         // Klik kata kunci pada running text untuk langsung mencari
         document.querySelectorAll('.search-quick-term').forEach(function (btn) {
             btn.addEventListener('click', function () {

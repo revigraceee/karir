@@ -76,7 +76,7 @@ $navItems = [
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="<?= e(base_url('assets/css/style.css')) ?>" rel="stylesheet">
+    <link href="<?= e(base_url('assets/css/style.css')) ?>?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: '1' ?>" rel="stylesheet">
 </head>
 <body>
 <div class="admin-wrapper">
@@ -150,7 +150,7 @@ $navItems = [
                 <h1 class="h5 mb-0 fw-bold text-dark"><?= e($pageTitle ?? 'Dashboard') ?></h1>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <span class="badge <?= $isSuperAdmin ? 'bg-primary' : 'bg-info text-dark' ?>">
+                <span class="badge <?= $isSuperAdmin ? 'bg-success' : 'bg-success-subtle text-success border border-success-subtle' ?>">
                     <?= $isSuperAdmin ? 'Super Admin' : 'Admin' ?>
                 </span>
             </div>

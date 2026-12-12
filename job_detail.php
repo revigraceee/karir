@@ -131,8 +131,39 @@ include __DIR__ . '/includes/header.php';
                                     Target: <?= e(target_audience_label($job['target_audience'])) ?>
                                 </span>
                                 <span class="badge rounded-pill bg-light text-dark border">
+                                    <i class="bi bi-briefcase me-1"></i><?= e($job['job_type'] ?: 'Full-Time') ?>
+                                </span>
+                                <span class="badge rounded-pill bg-light text-dark border">
                                     <?= e($job['category_name'] ?? 'Umum') ?>
                                 </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Highlight Lokasi, Tipe, Gaji, & Deadline -->
+                    <div class="row g-2 mb-4">
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="p-3 rounded-3 bg-light border h-100 small">
+                                <div class="text-muted mb-1"><i class="bi bi-geo-alt me-1 text-primary"></i>Lokasi</div>
+                                <div class="fw-semibold text-dark"><?= e($job['location']) ?></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="p-3 rounded-3 bg-light border h-100 small">
+                                <div class="text-muted mb-1"><i class="bi bi-briefcase me-1 text-primary"></i>Tipe Pekerjaan</div>
+                                <div class="fw-semibold text-dark"><?= e($job['job_type'] ?: 'Full-Time') ?></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="p-3 rounded-3 bg-light border h-100 small">
+                                <div class="text-muted mb-1"><i class="bi bi-cash-stack me-1 text-success"></i>Kisaran Gaji</div>
+                                <div class="fw-semibold text-dark"><?= e(!empty($job['salary_range']) ? $job['salary_range'] : 'Kompetitif / Sesuai kesepakatan') ?></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="p-3 rounded-3 bg-light border h-100 small">
+                                <div class="text-muted mb-1"><i class="bi bi-calendar-event me-1 text-danger"></i>Deadline</div>
+                                <div class="fw-semibold text-dark"><?= e(format_date_id($job['deadline'])) ?></div>
                             </div>
                         </div>
                     </div>
@@ -155,11 +186,52 @@ include __DIR__ . '/includes/header.php';
                         </div>
                     <?php endif; ?>
 
-                    <h2 class="h5 fw-bold mb-2">Deskripsi Pekerjaan</h2>
+                    <h2 class="h5 fw-bold mb-2"><i class="bi bi-file-text text-primary me-2"></i>Deskripsi Pekerjaan (Job Description)</h2>
                     <div class="text-secondary mb-4" style="white-space: pre-line;"><?= e($job['description']) ?></div>
 
-                    <h2 class="h5 fw-bold mb-2">Kualifikasi & Persyaratan</h2>
-                    <div class="text-secondary mb-0" style="white-space: pre-line;"><?= e($job['requirements']) ?></div>
+                    <h2 class="h5 fw-bold mb-2"><i class="bi bi-list-check text-primary me-2"></i>Kualifikasi dan Persyaratan</h2>
+                    <div class="text-secondary mb-4" style="white-space: pre-line;"><?= e($job['requirements']) ?></div>
+
+                    <h2 class="h5 fw-bold mb-2"><i class="bi bi-tools text-primary me-2"></i>Skill yang Dibutuhkan</h2>
+                    <?php
+                    $skillList = array_values(array_filter(array_map('trim', preg_split('/[,\r\n]+/', (string) ($job['skills'] ?? '')))));
+                    ?>
+                    <?php if (!empty($skillList)): ?>
+                        <div class="d-flex flex-wrap gap-2 mb-4">
+                            <?php foreach ($skillList as $skill): ?>
+                                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fw-medium">
+                                    <?= e($skill) ?>
+                                </span>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <p class="small text-muted mb-4">Mengikuti kualifikasi utama pada deskripsi persyaratan di atas.</p>
+                    <?php endif; ?>
+
+                    <h2 class="h5 fw-bold mb-2"><i class="bi bi-gift text-success me-2"></i>Benefit dan Fasilitas</h2>
+                    <div class="p-3 rounded-3 bg-success-subtle bg-opacity-50 border border-success-subtle text-secondary small mb-4" style="white-space: pre-line;">
+                        <?= e(!empty($job['benefits']) ? $job['benefits'] : 'Gaji kompetitif serta fasilitas pendukung sesuai kebijakan perusahaan.') ?>
+                    </div>
+
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-building text-primary me-2"></i>Informasi Perusahaan</h2>
+                    <div class="p-4 rounded-4 bg-light border d-flex flex-column flex-sm-row align-items-start gap-3">
+                        <div class="company-logo-box" style="width: 58px; height: 58px;">
+                            <?php if (!empty($job['company_logo'])): ?>
+                                <img src="<?= e(base_url($job['company_logo'])) ?>" alt="<?= e($job['company_name']) ?>">
+                            <?php else: ?>
+                                <span class="company-logo-fallback fs-4"><?= e(mb_strtoupper(mb_substr($job['company_name'], 0, 1))) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="min-w-0 flex-grow-1">
+                            <h3 class="h6 fw-bold mb-1"><?= e($job['company_name']) ?></h3>
+                            <div class="small text-muted mb-2">
+                                <i class="bi bi-geo-alt me-1"></i><?= e($job['location']) ?>
+                            </div>
+                            <p class="small text-secondary mb-0" style="white-space: pre-line;">
+                                <?= e(!empty($job['company_info']) ? $job['company_info'] : $job['company_name'] . ' merupakan mitra penyedia lowongan kerja resmi pada ' . ($siteSettings['site_name'] ?? 'Portal Karir UAM') . '.') ?>
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -179,14 +251,21 @@ include __DIR__ . '/includes/header.php';
                         <li class="d-flex align-items-start gap-2">
                             <i class="bi bi-geo-alt text-primary mt-1"></i>
                             <div>
-                                <div class="text-muted">Lokasi Penempatan</div>
-                                <div class="fw-semibold"><?= e($job['location']) ?></div>
+                                <div class="text-muted">Lokasi &amp; Tipe Pekerjaan</div>
+                                <div class="fw-semibold"><?= e($job['location']) ?> • <?= e($job['job_type'] ?: 'Full-Time') ?></div>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-cash-stack text-success mt-1"></i>
+                            <div>
+                                <div class="text-muted">Kisaran Gaji</div>
+                                <div class="fw-semibold"><?= e(!empty($job['salary_range']) ? $job['salary_range'] : 'Kompetitif / Sesuai kesepakatan') ?></div>
                             </div>
                         </li>
                         <li class="d-flex align-items-start gap-2">
                             <i class="bi bi-calendar-check text-primary mt-1"></i>
                             <div>
-                                <div class="text-muted">Tenggat Waktu (Deadline)</div>
+                                <div class="text-muted">Deadline Pendaftaran</div>
                                 <div class="fw-semibold"><?= e(format_date_id($job['deadline'])) ?></div>
                             </div>
                         </li>
