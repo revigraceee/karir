@@ -190,8 +190,10 @@ if (empty($jobs)): ?>
         </div>
     </div>
 <?php else: ?>
-    <div class="row g-4">
-        <?php foreach ($jobs as $job): ?>
+    <?php $enableScrollBox = count($jobs) > 3; ?>
+    <div class="jobs-scroll-area <?= $enableScrollBox ? 'has-scroll' : '' ?>">
+        <div class="row g-4">
+            <?php foreach ($jobs as $job): ?>
             <?php
             $isExpired = $job['status_loker'] === 'berakhir';
             $sisaHari = (int) $job['sisa_hari'];
@@ -275,8 +277,15 @@ if (empty($jobs)): ?>
                     </div>
                 </div>
             </div>
-        <?php endforeach; ?>
+            <?php endforeach; ?>
+        </div>
     </div>
+
+    <?php if ($enableScrollBox): ?>
+        <div class="text-center small text-muted mt-2">
+            <i class="bi bi-mouse me-1"></i>Gulir di dalam kotak daftar lowongan untuk melihat loker lainnya
+        </div>
+    <?php endif; ?>
 
     <?php if ($isTruncated): ?>
         <div class="text-center mt-4">
@@ -590,115 +599,46 @@ include __DIR__ . '/includes/header.php';
 
     <!-- Anwar Medika Corporate (Anwar Medika Grup) -->
     <?php
-    $anwarMedikaCorporates = [
-        [
-            'name'   => 'Universitas Anwar Medika (UAM)',
-            'sector' => 'Pendidikan Tinggi • Sidoarjo',
-            'logo'   => 'assets/images/corporates/uam-official.png',
-            'query'  => 'Universitas Anwar Medika',
-        ],
-        [
-            'name'   => 'Rumah Sakit Umum Anwar Medika',
-            'sector' => 'Rumah Sakit • Balongbendo',
-            'logo'   => 'assets/images/corporates/rsu-anwar-medika.png',
-            'query'  => 'Anwar Medika',
-        ],
-        [
-            'name'   => 'Rumah Sakit Delta Surya',
-            'sector' => 'Rumah Sakit • Sidoarjo',
-            'logo'   => 'assets/images/corporates/rs-delta-surya.png',
-            'query'  => 'Delta Surya',
-        ],
-        [
-            'name'   => 'Rumah Sakit Arafah Sukodono',
-            'sector' => 'Rumah Sakit • Sukodono',
-            'logo'   => 'assets/images/corporates/rs-arafah-sukodono.png',
-            'query'  => 'Arafah',
-        ],
-        [
-            'name'   => 'Rumah Sakit Kencana Husada',
-            'sector' => 'Rumah Sakit • Balongbendo',
-            'logo'   => 'assets/images/corporates/rs-kencana-husada.svg',
-            'query'  => 'Kencana Husada',
-        ],
-        [
-            'name'   => 'Rumah Sakit Prima Sehat Pekalongan',
-            'sector' => 'Rumah Sakit • Pekalongan',
-            'logo'   => 'assets/images/corporates/rs-prima-sehat-pekalongan.jpg',
-            'query'  => 'Prima Sehat',
-        ],
-        [
-            'name'   => 'Rumah Sakit Pusura Candi',
-            'sector' => 'Rumah Sakit • Candi, Sidoarjo',
-            'logo'   => 'assets/images/corporates/rs-pusura-candi.webp',
-            'query'  => 'Pusura',
-        ],
-        [
-            'name'   => 'Klinik Pratama Pusura Candi',
-            'sector' => 'Klinik Kesehatan • Candi, Sidoarjo',
-            'logo'   => 'assets/images/corporates/klinik-pratama-pusura-candi.webp',
-            'query'  => 'Pusura',
-        ],
-        [
-            'name'   => 'Klinik Sukodono Sehat',
-            'sector' => 'Klinik Kesehatan • Sukodono',
-            'logo'   => 'assets/images/corporates/klinik-sukodono-sehat.png',
-            'query'  => 'Sukodono',
-        ],
-        [
-            'name'   => 'Klinik Puspa Anwar Medika',
-            'sector' => 'Klinik Kesehatan • Sidoarjo',
-            'logo'   => 'assets/images/corporates/klinik-puspa-anwar-medika.png',
-            'query'  => 'Puspa',
-        ],
-        [
-            'name'   => 'Klinik Alita Medika',
-            'sector' => 'Klinik Kesehatan',
-            'logo'   => 'assets/images/corporates/klinik-alita-medika.png',
-            'query'  => 'Alita Medika',
-        ],
-        [
-            'name'   => 'Klinik RA. Basoeni Mojokerto',
-            'sector' => 'Klinik Kesehatan • Mojokerto',
-            'logo'   => 'assets/images/corporates/klinik-ra-basoeni.svg',
-            'query'  => 'Basoeni',
-        ],
-        [
-            'name'   => 'Laboratorium Klinik Krian Kota',
-            'sector' => 'Laboratorium • Krian',
-            'logo'   => 'assets/images/corporates/lab-krian-kota.svg',
-            'query'  => 'Krian',
-        ],
-        [
-            'name'   => 'Apotek Krian Kota',
-            'sector' => 'Apotek & Farmasi • Krian',
-            'logo'   => 'assets/images/corporates/apotek-krian-kota.svg',
-            'query'  => 'Apotek',
-        ],
-    ];
+    $anwarMedikaCorporates = $pdo->query("
+        SELECT id, name, sector, logo_path, search_query
+        FROM corporate_partners
+        WHERE is_active = 1
+        ORDER BY sort_order ASC, id ASC
+    ")->fetchAll();
     ?>
-    <section id="anwar-medika-corporate" class="mt-5 pt-4 border-top">
-        <div class="text-center mb-4">
-            <div class="small fw-semibold text-muted mb-1">Anwar Medika Corporate (Anwar Medika Grup)</div>
-            <h2 class="h3 fw-bold mb-1">Jaringan Corporate Universitas Anwar Medika</h2>
-            <p class="small text-muted mb-0">Unit pendidikan &amp; layanan kesehatan di bawah naungan Anwar Medika Grup</p>
-        </div>
+    <?php if (!empty($anwarMedikaCorporates)): ?>
+        <section id="anwar-medika-corporate" class="mt-5 pt-4 border-top">
+            <div class="text-center mb-4">
+                <div class="small fw-semibold text-muted mb-1">Anwar Medika Corporate (Anwar Medika Grup)</div>
+                <h2 class="h3 fw-bold mb-1">Jaringan Corporate Universitas Anwar Medika</h2>
+                <p class="small text-muted mb-0">Unit pendidikan &amp; layanan kesehatan di bawah naungan Anwar Medika Grup</p>
+            </div>
 
-        <div class="corporate-logos-grid">
-            <?php foreach ($anwarMedikaCorporates as $corp): ?>
-                <a href="<?= e(base_url('index.php?q=' . urlencode($corp['query']) . '#pencarian-loker')) ?>"
-                   class="corporate-logo-card"
-                   data-corporate-search="<?= e($corp['query']) ?>"
-                   title="Cari lowongan di <?= e($corp['name']) ?>">
-                    <div class="corporate-logo-img-wrap mb-2">
-                        <img src="<?= e(base_url($corp['logo'])) ?>" alt="Logo <?= e($corp['name']) ?>" loading="lazy">
-                    </div>
-                    <div class="corporate-logo-name"><?= e($corp['name']) ?></div>
-                    <div class="corporate-logo-sector"><?= e($corp['sector']) ?></div>
-                </a>
-            <?php endforeach; ?>
-        </div>
-    </section>
+            <div class="corporate-logos-grid">
+                <?php foreach ($anwarMedikaCorporates as $corp): ?>
+                    <?php $corpQuery = trim((string)($corp['search_query'] ?? '')) !== '' ? $corp['search_query'] : $corp['name']; ?>
+                    <a href="<?= e(base_url('index.php?q=' . urlencode($corpQuery) . '#pencarian-loker')) ?>"
+                       class="corporate-logo-card"
+                       data-corporate-search="<?= e($corpQuery) ?>"
+                       title="Cari lowongan di <?= e($corp['name']) ?>">
+                        <div class="corporate-logo-img-wrap mb-2">
+                            <?php if (!empty($corp['logo_path'])): ?>
+                                <img src="<?= e(media_url($corp['logo_path'])) ?>" alt="Logo <?= e($corp['name']) ?>" loading="lazy">
+                            <?php else: ?>
+                                <span class="fw-bold text-success fs-5">
+                                    <?= e(strtoupper(mb_substr($corp['name'], 0, 2))) ?>
+                                </span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="corporate-logo-name"><?= e($corp['name']) ?></div>
+                        <?php if (!empty($corp['sector'])): ?>
+                            <div class="corporate-logo-sector"><?= e($corp['sector']) ?></div>
+                        <?php endif; ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 
     <!-- Bidang Pekerjaan Terpopuler -->
     <?php if (!empty($popularCategories)): ?>

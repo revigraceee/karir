@@ -71,6 +71,13 @@ $navItems = [
         'show'   => $isSuperAdmin,
     ],
     [
+        'label'  => 'Jaringan Corporate',
+        'href'   => base_url('admin/settings/corporates.php'),
+        'icon'   => 'bi-building',
+        'active' => str_contains($currentUri, '/admin/settings/corporates.php'),
+        'show'   => $isSuperAdmin,
+    ],
+    [
         'label'  => 'Pengaturan Website',
         'href'   => base_url('admin/settings/index.php'),
         'icon'   => 'bi-sliders',

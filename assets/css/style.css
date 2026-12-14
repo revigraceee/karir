@@ -648,6 +648,46 @@ main {
     min-width: 0;
 }
 
+.jobs-scroll-area {
+    max-height: 560px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.25rem 0.5rem 0.5rem 0.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(46, 125, 25, 0.4) #eef7eb;
+}
+
+.jobs-scroll-area.has-scroll {
+    background-color: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--uam-card-border);
+    border-radius: 16px;
+    padding: 1.15rem;
+}
+
+.jobs-scroll-area::-webkit-scrollbar {
+    width: 8px;
+}
+
+.jobs-scroll-area::-webkit-scrollbar-track {
+    background: #eef7eb;
+    border-radius: 999px;
+}
+
+.jobs-scroll-area::-webkit-scrollbar-thumb {
+    background: rgba(46, 125, 25, 0.42);
+    border-radius: 999px;
+}
+
+.jobs-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: var(--uam-primary);
+}
+
+@media (max-width: 767.98px) {
+    .jobs-scroll-area {
+        max-height: 480px;
+    }
+}
+
 .job-card-title {
     display: -webkit-box;
     -webkit-line-clamp: 2;

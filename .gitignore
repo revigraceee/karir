@@ -5,6 +5,8 @@ assets/uploads/banners/*
 !assets/uploads/banners/.gitkeep
 assets/uploads/thumbnails/*
 !assets/uploads/thumbnails/.gitkeep
+assets/uploads/corporates/*
+!assets/uploads/corporates/.gitkeep
 
 # OS & Editor files
 .DS_Store
