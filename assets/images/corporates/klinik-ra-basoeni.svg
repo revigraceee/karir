@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" fill="none">
+  <rect x="6" y="6" width="108" height="68" rx="16" fill="#eef7eb" stroke="#c2e0ba" stroke-width="2"/>
+  <rect x="34" y="22" width="52" height="36" rx="10" fill="#1e5b14"/>
+  <rect x="56" y="28" width="8" height="24" rx="2" fill="#84cc16"/>
+  <rect x="48" y="36" width="24" height="8" rx="2" fill="#84cc16"/>
+  <text x="60" y="68" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#1e5b14">MOJOKERTO</text>
+</svg>

@@ -252,6 +252,23 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
+        // Klik logo Anwar Medika Corporate untuk langsung mencari loker terkait
+        document.querySelectorAll('[data-corporate-search]').forEach(function (card) {
+            card.addEventListener('click', function (e) {
+                e.preventDefault();
+                const term = card.getAttribute('data-corporate-search') || '';
+                mainSearchInput.value = term;
+                if (navbarSearchInput) {
+                    navbarSearchInput.value = term;
+                }
+                runLiveSearch();
+                const searchSection = document.getElementById('pencarian-loker');
+                if (searchSection) {
+                    searchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
         // Klik kata kunci pada running text untuk langsung mencari
         document.querySelectorAll('.search-quick-term').forEach(function (btn) {
             btn.addEventListener('click', function () {

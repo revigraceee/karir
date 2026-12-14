@@ -588,6 +588,118 @@ include __DIR__ . '/includes/header.php';
         <?= $jobsGridHtml ?>
     </div>
 
+    <!-- Anwar Medika Corporate (Anwar Medika Grup) -->
+    <?php
+    $anwarMedikaCorporates = [
+        [
+            'name'   => 'Universitas Anwar Medika (UAM)',
+            'sector' => 'Pendidikan Tinggi • Sidoarjo',
+            'logo'   => 'assets/images/corporates/uam-official.png',
+            'query'  => 'Universitas Anwar Medika',
+        ],
+        [
+            'name'   => 'Rumah Sakit Umum Anwar Medika',
+            'sector' => 'Rumah Sakit • Balongbendo',
+            'logo'   => 'assets/images/corporates/rsu-anwar-medika.png',
+            'query'  => 'Anwar Medika',
+        ],
+        [
+            'name'   => 'Rumah Sakit Delta Surya',
+            'sector' => 'Rumah Sakit • Sidoarjo',
+            'logo'   => 'assets/images/corporates/rs-delta-surya.png',
+            'query'  => 'Delta Surya',
+        ],
+        [
+            'name'   => 'Rumah Sakit Arafah Sukodono',
+            'sector' => 'Rumah Sakit • Sukodono',
+            'logo'   => 'assets/images/corporates/rs-arafah-sukodono.png',
+            'query'  => 'Arafah',
+        ],
+        [
+            'name'   => 'Rumah Sakit Kencana Husada',
+            'sector' => 'Rumah Sakit • Balongbendo',
+            'logo'   => 'assets/images/corporates/rs-kencana-husada.svg',
+            'query'  => 'Kencana Husada',
+        ],
+        [
+            'name'   => 'Rumah Sakit Prima Sehat Pekalongan',
+            'sector' => 'Rumah Sakit • Pekalongan',
+            'logo'   => 'assets/images/corporates/rs-prima-sehat-pekalongan.jpg',
+            'query'  => 'Prima Sehat',
+        ],
+        [
+            'name'   => 'Rumah Sakit Pusura Candi',
+            'sector' => 'Rumah Sakit • Candi, Sidoarjo',
+            'logo'   => 'assets/images/corporates/rs-pusura-candi.webp',
+            'query'  => 'Pusura',
+        ],
+        [
+            'name'   => 'Klinik Pratama Pusura Candi',
+            'sector' => 'Klinik Kesehatan • Candi, Sidoarjo',
+            'logo'   => 'assets/images/corporates/klinik-pratama-pusura-candi.webp',
+            'query'  => 'Pusura',
+        ],
+        [
+            'name'   => 'Klinik Sukodono Sehat',
+            'sector' => 'Klinik Kesehatan • Sukodono',
+            'logo'   => 'assets/images/corporates/klinik-sukodono-sehat.png',
+            'query'  => 'Sukodono',
+        ],
+        [
+            'name'   => 'Klinik Puspa Anwar Medika',
+            'sector' => 'Klinik Kesehatan • Sidoarjo',
+            'logo'   => 'assets/images/corporates/klinik-puspa-anwar-medika.png',
+            'query'  => 'Puspa',
+        ],
+        [
+            'name'   => 'Klinik Alita Medika',
+            'sector' => 'Klinik Kesehatan',
+            'logo'   => 'assets/images/corporates/klinik-alita-medika.png',
+            'query'  => 'Alita Medika',
+        ],
+        [
+            'name'   => 'Klinik RA. Basoeni Mojokerto',
+            'sector' => 'Klinik Kesehatan • Mojokerto',
+            'logo'   => 'assets/images/corporates/klinik-ra-basoeni.svg',
+            'query'  => 'Basoeni',
+        ],
+        [
+            'name'   => 'Laboratorium Klinik Krian Kota',
+            'sector' => 'Laboratorium • Krian',
+            'logo'   => 'assets/images/corporates/lab-krian-kota.svg',
+            'query'  => 'Krian',
+        ],
+        [
+            'name'   => 'Apotek Krian Kota',
+            'sector' => 'Apotek & Farmasi • Krian',
+            'logo'   => 'assets/images/corporates/apotek-krian-kota.svg',
+            'query'  => 'Apotek',
+        ],
+    ];
+    ?>
+    <section id="anwar-medika-corporate" class="mt-5 pt-4 border-top">
+        <div class="text-center mb-4">
+            <div class="small fw-semibold text-muted mb-1">Anwar Medika Corporate (Anwar Medika Grup)</div>
+            <h2 class="h3 fw-bold mb-1">Jaringan Corporate Universitas Anwar Medika</h2>
+            <p class="small text-muted mb-0">Unit pendidikan &amp; layanan kesehatan di bawah naungan Anwar Medika Grup</p>
+        </div>
+
+        <div class="corporate-logos-grid">
+            <?php foreach ($anwarMedikaCorporates as $corp): ?>
+                <a href="<?= e(base_url('index.php?q=' . urlencode($corp['query']) . '#pencarian-loker')) ?>"
+                   class="corporate-logo-card"
+                   data-corporate-search="<?= e($corp['query']) ?>"
+                   title="Cari lowongan di <?= e($corp['name']) ?>">
+                    <div class="corporate-logo-img-wrap mb-2">
+                        <img src="<?= e(base_url($corp['logo'])) ?>" alt="Logo <?= e($corp['name']) ?>" loading="lazy">
+                    </div>
+                    <div class="corporate-logo-name"><?= e($corp['name']) ?></div>
+                    <div class="corporate-logo-sector"><?= e($corp['sector']) ?></div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
     <!-- Bidang Pekerjaan Terpopuler -->
     <?php if (!empty($popularCategories)): ?>
         <section id="bidang-terpopuler" class="mt-5 pt-4 border-top">
