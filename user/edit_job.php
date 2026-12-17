@@ -19,6 +19,17 @@ if (!$job) {
     redirect('user/my_jobs.php');
 }
 
+$shareReq = get_job_share_request($pdo, (int) $user['id']);
+if (($shareReq['status'] ?? null) === 'rejected') {
+    set_flash('warning', 'Izin berbagi loker Anda sedang ditolak/dicabut oleh Admin sehingga lowongan tidak dapat diubah.');
+    redirect('user/my_jobs.php');
+}
+
+if (($job['approval_status'] ?? 'approved') === 'approved') {
+    set_flash('warning', 'Lowongan yang sudah disetujui dan tayang tidak dapat diubah langsung oleh pengguna untuk mencegah penyalahgunaan. Hubungi Admin jika ada pembaruan.');
+    redirect('user/my_jobs.php');
+}
+
 $categories = $pdo->query('SELECT id, name FROM job_categories ORDER BY name ASC')->fetchAll();
 $errors = [];
 

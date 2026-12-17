@@ -25,7 +25,7 @@ $navItems = [
         'label'  => 'Manajemen Loker',
         'href'   => base_url('admin/jobs/index.php'),
         'icon'   => 'bi-briefcase',
-        'active' => str_contains($currentUri, '/admin/jobs/') && !str_contains($currentUri, '/admin/jobs/create.php') && !str_contains($currentUri, 'approval=pending'),
+        'active' => str_contains($currentUri, '/admin/jobs/') && !str_contains($currentUri, '/admin/jobs/create.php') && !str_contains($currentUri, '/admin/jobs/share_requests.php') && !str_contains($currentUri, 'approval=pending'),
         'show'   => true,
     ],
     [
@@ -33,6 +33,13 @@ $navItems = [
         'href'   => base_url('admin/jobs/create.php'),
         'icon'   => 'bi-plus-circle',
         'active' => str_contains($currentUri, '/admin/jobs/create.php'),
+        'show'   => true,
+    ],
+    [
+        'label'  => 'Pengajuan Izin Loker',
+        'href'   => base_url('admin/jobs/share_requests.php'),
+        'icon'   => 'bi-person-check',
+        'active' => str_contains($currentUri, '/admin/jobs/share_requests.php'),
         'show'   => true,
     ],
     [

@@ -88,6 +88,54 @@ function requireVerifiedUser(): array
 }
 
 /**
+ * Mengambil status pengajuan izin berbagi loker milik pengguna biasa.
+ */
+function get_job_share_request(PDO $pdo, int $userId): ?array
+{
+    $stmt = $pdo->prepare('SELECT * FROM job_share_requests WHERE user_id = ? LIMIT 1');
+    $stmt->execute([$userId]);
+    $row = $stmt->fetch();
+    return $row ?: null;
+}
+
+/**
+ * Memeriksa apakah pengguna (mahasiswa/alumni/umum) sudah mendapat izin Admin untuk input loker.
+ */
+function has_job_share_access(PDO $pdo, array $user): bool
+{
+    if ((int) ($user['is_verified'] ?? 0) !== 1) {
+        return false;
+    }
+    $req = get_job_share_request($pdo, (int) $user['id']);
+    return $req !== null && ($req['status'] ?? '') === 'approved';
+}
+
+/**
+ * Memastikan pengguna telah terverifikasi DAN pengajuan izin berbagi lokernya disetujui Admin.
+ */
+function requireJobShareApproved(): array
+{
+    global $pdo;
+    $user = requireVerifiedUser();
+    $req = get_job_share_request($pdo, (int) $user['id']);
+
+    if (!$req || $req['status'] !== 'approved') {
+        $status = $req['status'] ?? null;
+        if ($status === 'pending') {
+            $msg = 'Pengajuan izin bagikan loker Anda masih menunggu persetujuan Admin. Form input loker belum dapat dibuka.';
+        } elseif ($status === 'used') {
+            $msg = 'Izin bagikan loker sebelumnya sudah digunakan (1 izin = 1 loker). Silakan ajukan izin kembali ke Admin untuk membagikan loker baru.';
+        } else {
+            $msg = 'Anda harus mengajukan izin bagikan loker ke Admin terlebih dahulu sebelum membuka form input loker.';
+        }
+        set_flash('warning', $msg);
+        redirect('user/my_jobs.php');
+    }
+
+    return $user;
+}
+
+/**
  * Memastikan yang mengakses area admin adalah role 'admin' atau 'superadmin'.
  */
 function requireAdmin(): array

@@ -112,6 +112,28 @@ CREATE TABLE IF NOT EXISTS corporate_partners (
     INDEX idx_corporate_active_order (is_active, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 8. Tabel Pengajuan Izin Bagikan Loker (Untuk Role User: Mahasiswa, Alumni, Umum — Ketat Sekali Pakai)
+CREATE TABLE IF NOT EXISTS job_share_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL UNIQUE,
+    institution_name VARCHAR(150) NOT NULL,
+    applicant_role VARCHAR(100) NOT NULL,
+    contact_phone VARCHAR(30) NOT NULL,
+    official_contact VARCHAR(200) NOT NULL DEFAULT '',
+    proof_url VARCHAR(500) NULL,
+    reason TEXT NOT NULL,
+    status ENUM('pending', 'approved', 'rejected', 'used') NOT NULL DEFAULT 'pending',
+    admin_note VARCHAR(255) NULL,
+    reviewed_by INT NULL,
+    reviewed_at TIMESTAMP NULL,
+    used_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL,
+    INDEX idx_job_share_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================
 -- SEED DATA AWAL
 -- Password default:

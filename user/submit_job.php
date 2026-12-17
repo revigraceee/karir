@@ -7,7 +7,7 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/auth.php';
 
-$user = requireVerifiedUser();
+$user = requireJobShareApproved();
 $categories = $pdo->query('SELECT id, name FROM job_categories ORDER BY name ASC')->fetchAll();
 
 $errors = [];
@@ -38,31 +38,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         $d = $parsed['data'];
-        $stmt = $pdo->prepare('
-            INSERT INTO jobs (category_id, created_by, title, company_name, company_logo, thumbnail, location, job_type, salary_range, target_audience, description, requirements, skills, benefits, company_info, apply_url, deadline, approval_status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "pending")
-        ');
-        $stmt->execute([
-            $d['category_id'],
-            $user['id'],
-            $d['title'],
-            $d['company_name'],
-            $d['company_logo'],
-            $d['thumbnail'],
-            $d['location'],
-            $d['job_type'],
-            $d['salary_range'],
-            $d['target_audience'],
-            $d['description'],
-            $d['requirements'],
-            $d['skills'],
-            $d['benefits'],
-            $d['company_info'],
-            $d['apply_url'],
-            $d['deadline'],
-        ]);
 
-        set_flash('success', 'Info lowongan "' . $d['title'] . '" berhasil dikirim dan sedang menunggu persetujuan Admin sebelum tayang.');
+        try {
+            $pdo->beginTransaction();
+
+            $lockStmt = $pdo->prepare('SELECT id FROM job_share_requests WHERE user_id = ? AND status = "approved" LIMIT 1 FOR UPDATE');
+            $lockStmt->execute([(int) $user['id']]);
+            $approvedReq = $lockStmt->fetch();
+
+            if (!$approvedReq) {
+                $pdo->rollBack();
+                delete_uploaded_file($d['company_logo'] ?? null);
+                delete_uploaded_file($d['thumbnail'] ?? null);
+                set_flash('warning', 'Izin bagikan loker sudah digunakan atau tidak aktif. Silakan ajukan izin baru ke Admin.');
+                redirect('user/my_jobs.php');
+            }
+
+            $stmt = $pdo->prepare('
+                INSERT INTO jobs (category_id, created_by, title, company_name, company_logo, thumbnail, location, job_type, salary_range, target_audience, description, requirements, skills, benefits, company_info, apply_url, deadline, approval_status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "pending")
+            ');
+            $stmt->execute([
+                $d['category_id'],
+                $user['id'],
+                $d['title'],
+                $d['company_name'],
+                $d['company_logo'],
+                $d['thumbnail'],
+                $d['location'],
+                $d['job_type'],
+                $d['salary_range'],
+                $d['target_audience'],
+                $d['description'],
+                $d['requirements'],
+                $d['skills'],
+                $d['benefits'],
+                $d['company_info'],
+                $d['apply_url'],
+                $d['deadline'],
+            ]);
+
+            $consumeStmt = $pdo->prepare('UPDATE job_share_requests SET status = "used", used_at = NOW() WHERE id = ?');
+            $consumeStmt->execute([(int) $approvedReq['id']]);
+
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            delete_uploaded_file($d['company_logo'] ?? null);
+            delete_uploaded_file($d['thumbnail'] ?? null);
+            throw $e;
+        }
+
+        set_flash('success', 'Info lowongan "' . $d['title'] . '" berhasil dikirim untuk ditinjau Admin. Kuota izin 1x telah digunakan—untuk membagikan loker lain, silakan ajukan izin kembali.');
         redirect('user/my_jobs.php');
     }
 }
@@ -80,9 +109,14 @@ include __DIR__ . '/../includes/header.php';
 
     <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-4 p-md-5">
-            <div class="mb-4">
+            <div class="mb-3">
                 <h1 class="h4 fw-bold mb-1">Bagikan Info Lowongan Kerja</h1>
                 <p class="small text-muted mb-0">Lengkapi informasi lowongan secara jelas dan akurat. Admin akan meninjau kiriman Anda sebelum ditampilkan ke publik.</p>
+            </div>
+
+            <div class="alert alert-info small border-0 mb-4">
+                <i class="bi bi-shield-lock-fill me-1"></i>
+                <strong>Izin Sekali Pakai (Anti-Penipuan):</strong> Persetujuan ini berlaku untuk mengirim <strong>1 info lowongan kerja</strong>. Setelah dikirim, menu input akan terkunci kembali sampai Anda mengajukan &amp; disetujui Admin untuk loker berikutnya.
             </div>
 
             <?php if (!empty($errors)): ?>

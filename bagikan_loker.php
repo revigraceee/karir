@@ -42,8 +42,17 @@ include __DIR__ . '/includes/header.php';
             <div class="card h-100 tip-card">
                 <div class="card-body p-4">
                     <span class="tip-icon-box mb-3"><i class="bi bi-person-plus-fill"></i></span>
-                    <h2 class="h6 fw-bold">1. Daftar / Masuk Akun</h2>
-                    <p class="small text-muted mb-0">Buat akun kategori <strong>Masyarakat Umum</strong> atau <strong>Alumni</strong> lalu selesaikan verifikasi singkat.</p>
+                    <h2 class="h6 fw-bold">1. Daftar, Masuk &amp; Verifikasi</h2>
+                    <p class="small text-muted mb-0">Masuk sebagai akun <strong>Mahasiswa</strong>, <strong>Alumni</strong>, atau <strong>Masyarakat Umum</strong> yang telah terverifikasi.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 tip-card">
+                <div class="card-body p-4">
+                    <span class="tip-icon-box mb-3"><i class="bi bi-shield-check"></i></span>
+                    <h2 class="h6 fw-bold">2. Ajukan Izin Ketat ke Admin</h2>
+                    <p class="small text-muted mb-0">Lampirkan data instansi, kontak resmi HRD, &amp; bukti pendukung. 1 persetujuan Admin membuka form untuk 1 lowongan guna mencegah penipuan.</p>
                 </div>
             </div>
         </div>
@@ -51,17 +60,8 @@ include __DIR__ . '/includes/header.php';
             <div class="card h-100 tip-card">
                 <div class="card-body p-4">
                     <span class="tip-icon-box mb-3"><i class="bi bi-file-earmark-plus-fill"></i></span>
-                    <h2 class="h6 fw-bold">2. Isi Detail Lowongan</h2>
-                    <p class="small text-muted mb-0">Lengkapi posisi, gaji, skill, benefit, informasi perusahaan, dan unggah poster/link Drive melalui Dasbor Bagikan Loker.</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 tip-card">
-                <div class="card-body p-4">
-                    <span class="tip-icon-box mb-3"><i class="bi bi-patch-check-fill"></i></span>
-                    <h2 class="h6 fw-bold">3. Ditinjau &amp; Ditayangkan</h2>
-                    <p class="small text-muted mb-0">Admin Portal Karir UAM akan meninjau keaslian informasi agar bebas lowongan palsu sebelum tayang ke publik.</p>
+                    <h2 class="h6 fw-bold">3. Input Loker &amp; Review Akhir</h2>
+                    <p class="small text-muted mb-0">Setelah 1 loker dikirim, form otomatis terkunci kembali dan isi loker tetap ditinjau Admin sebelum tayang ke publik.</p>
                 </div>
             </div>
         </div>
