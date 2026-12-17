@@ -347,20 +347,20 @@ include __DIR__ . '/includes/header.php';
                     </a>
                     <div class="d-flex flex-wrap gap-2">
                         <a href="<?= e(base_url('index.php?audience=mahasiswa#pencarian-loker')) ?>" class="hero-audience-pill" data-hero-audience="mahasiswa">
-                            <i class="bi bi-mortarboard text-success"></i> Mahasiswa
+                            <i class="bi bi-mortarboard text-primary"></i> Mahasiswa
                         </a>
                         <a href="<?= e(base_url('index.php?audience=alumni#pencarian-loker')) ?>" class="hero-audience-pill" data-hero-audience="alumni">
-                            <i class="bi bi-award text-success"></i> Alumni
+                            <i class="bi bi-award text-primary"></i> Alumni
                         </a>
                         <a href="<?= e(base_url('index.php?audience=umum#pencarian-loker')) ?>" class="hero-audience-pill" data-hero-audience="umum">
-                            <i class="bi bi-globe2 text-success"></i> Umum
+                            <i class="bi bi-globe2 text-primary"></i> Umum
                         </a>
                     </div>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2 gap-sm-3 small mb-4">
                     <div class="hero-stat-pill">
-                        <span class="hero-stat-icon bg-success-subtle text-success">
+                        <span class="hero-stat-icon bg-primary-subtle text-primary">
                             <i class="bi bi-briefcase-fill"></i>
                         </span>
                         <div>
@@ -451,16 +451,16 @@ include __DIR__ . '/includes/header.php';
 
             <div class="col-lg-6">
                 <div class="hero-visual-stage">
-                    <!-- Organic Green Shapes matching reference -->
+                    <!-- Organic Bright Orange Shapes -->
                     <svg class="hero-blob-svg" viewBox="0 0 540 430" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M126 392C72 340 44 268 78 190C112 112 204 54 302 62C400 70 484 140 486 244C488 336 416 408 310 416C220 422 172 436 126 392Z" fill="url(#uamGreenBlob)"/>
-                        <path d="M404 358C386 312 418 268 468 272C510 276 534 316 518 358C502 400 422 404 404 358Z" fill="#a3e635" opacity="0.72"/>
-                        <path d="M148 56L164 78M170 42L178 68" stroke="#2e7d19" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M126 392C72 340 44 268 78 190C112 112 204 54 302 62C400 70 484 140 486 244C488 336 416 408 310 416C220 422 172 436 126 392Z" fill="url(#uamOrangeBlob)"/>
+                        <path d="M404 358C386 312 418 268 468 272C510 276 534 316 518 358C502 400 422 404 404 358Z" fill="#ffd166" opacity="0.78"/>
+                        <path d="M148 56L164 78M170 42L178 68" stroke="#fb8500" stroke-width="3" stroke-linecap="round"/>
                         <defs>
-                            <linearGradient id="uamGreenBlob" x1="120" y1="62" x2="460" y2="416" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#84cc16"/>
-                                <stop offset="0.55" stop-color="#4d9c20"/>
-                                <stop offset="1" stop-color="#1e6b14"/>
+                            <linearGradient id="uamOrangeBlob" x1="120" y1="62" x2="460" y2="416" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#ffb703"/>
+                                <stop offset="0.55" stop-color="#fb8500"/>
+                                <stop offset="1" stop-color="#d96b00"/>
                             </linearGradient>
                         </defs>
                     </svg>
@@ -625,7 +625,7 @@ include __DIR__ . '/includes/header.php';
                             <?php if (!empty($corp['logo_path'])): ?>
                                 <img src="<?= e(media_url($corp['logo_path'])) ?>" alt="Logo <?= e($corp['name']) ?>" loading="lazy">
                             <?php else: ?>
-                                <span class="fw-bold text-success fs-5">
+                                <span class="fw-bold text-primary fs-5">
                                     <?= e(strtoupper(mb_substr($corp['name'], 0, 2))) ?>
                                 </span>
                             <?php endif; ?>
@@ -661,7 +661,7 @@ include __DIR__ . '/includes/header.php';
     <section id="review-pengguna" class="mt-5 pt-4 border-top">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
             <div>
-                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill mb-2">
+                <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle rounded-pill mb-2">
                     <i class="bi bi-chat-heart-fill me-1"></i>Cerita Sukses &amp; Ulasan
                 </span>
                 <h2 class="h4 fw-bold mb-1">Review &amp; Komentar Pengguna</h2>

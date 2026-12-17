@@ -114,23 +114,23 @@ include __DIR__ . '/includes/header.php';
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-4">
                     <h2 class="h5 fw-bold mb-3">
-                        <i class="bi bi-check2-square text-success me-2"></i>Checklist Sebelum Mengirim Lamaran
+                        <i class="bi bi-check2-square text-primary me-2"></i>Checklist Sebelum Mengirim Lamaran
                     </h2>
                     <ul class="list-group list-group-flush small">
                         <li class="list-group-item px-0 d-flex align-items-start gap-2">
-                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <i class="bi bi-check-circle-fill text-primary mt-1"></i>
                             <span><strong>Format &amp; Ukuran File:</strong> CV dalam format PDF (maks. 2 MB), tidak buram, dan mudah dibaca di laptop maupun ponsel.</span>
                         </li>
                         <li class="list-group-item px-0 d-flex align-items-start gap-2">
-                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <i class="bi bi-check-circle-fill text-primary mt-1"></i>
                             <span><strong>Kontak Aktif:</strong> Pastikan nomor WhatsApp dan email aktif tercantum jelas di bagian atas CV.</span>
                         </li>
                         <li class="list-group-item px-0 d-flex align-items-start gap-2">
-                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <i class="bi bi-check-circle-fill text-primary mt-1"></i>
                             <span><strong>Kesesuaian Kualifikasi:</strong> Cocokkan minimal 70% syarat lowongan dengan pengalaman atau keahlian yang Anda tonjolkan.</span>
                         </li>
                         <li class="list-group-item px-0 d-flex align-items-start gap-2">
-                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <i class="bi bi-check-circle-fill text-primary mt-1"></i>
                             <span><strong>Kirim Lebih Awal:</strong> Lamar sebelum mendekati tenggat waktu (<em>deadline</em>) agar berkas Anda lebih cepat ditinjau HRD.</span>
                         </li>
                     </ul>

@@ -27,9 +27,9 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
     <link href="<?= e(base_url('assets/css/style.css')) ?>?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: '1' ?>" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg uam-navbar sticky-top shadow-sm">
-    <div class="container py-2">
-        <a class="navbar-brand d-flex align-items-center gap-3 fw-bold text-dark py-0" href="<?= e(base_url('index.php')) ?>">
+<nav class="navbar navbar-expand-xl uam-navbar sticky-top shadow-sm">
+    <div class="container-xxl py-2">
+        <a class="navbar-brand d-flex align-items-center gap-2 gap-xl-3 fw-bold text-dark py-0 flex-shrink-0" href="<?= e(base_url('index.php')) ?>">
             <?php if (!empty($siteSettings['site_logo'])): ?>
                 <img src="<?= e(base_url($siteSettings['site_logo'])) ?>" alt="<?= e($siteSettings['site_name']) ?>" class="uam-brand-logo">
             <?php else: ?>
@@ -37,7 +37,7 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
             <?php endif; ?>
             <span>
                 <span class="d-block uam-brand-title"><?= e($siteSettings['site_name']) ?></span>
-                <small class="text-muted d-none d-sm-block uam-brand-tagline"><?= e($siteSettings['site_tagline']) ?></small>
+                <small class="text-muted d-none d-xxl-block uam-brand-tagline"><?= e($siteSettings['site_tagline']) ?></small>
             </span>
         </a>
 
@@ -46,15 +46,15 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
         </button>
 
         <div class="collapse navbar-collapse" id="mainNavbar">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+            <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3 uam-nav-links">
                 <li class="nav-item">
                     <a class="nav-link <?= $currentScript === 'index.php' ? 'active fw-semibold text-primary' : '' ?>" id="nav-search-link" href="<?= e(base_url('index.php#pencarian-loker')) ?>">
-                        <i class="bi bi-briefcase me-1"></i> Lowongan Kerja
+                        <i class="bi bi-briefcase"></i><span>Lowongan Kerja</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $currentScript === 'tips_hrd.php' ? 'active fw-semibold text-primary' : '' ?>" href="<?= e(base_url('tips_hrd.php')) ?>">
-                        <i class="bi bi-lightbulb me-1"></i> Tips HRD
+                        <i class="bi bi-lightbulb"></i><span>Tips HRD</span>
                     </a>
                 </li>
                 <?php
@@ -69,24 +69,24 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
                 ?>
                 <li class="nav-item">
                     <a class="nav-link <?= $isShareJobPage ? 'active fw-semibold text-primary' : '' ?>" href="<?= e($shareJobUrl) ?>">
-                        <i class="bi bi-megaphone me-1"></i> Bagikan Loker
+                        <i class="bi bi-megaphone"></i><span>Bagikan Loker</span>
                     </a>
                 </li>
                 <?php if ($authUser && $authUser['role'] === 'user'): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentScript === 'bookmarks.php' ? 'active fw-semibold text-primary' : '' ?>" href="<?= e(base_url('user/bookmarks.php')) ?>">
-                            <i class="bi bi-bookmark-heart me-1"></i> Loker Tersimpan
+                            <i class="bi bi-bookmark-heart"></i><span>Loker Tersimpan</span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentScript === 'profile.php' ? 'active fw-semibold text-primary' : '' ?>" href="<?= e(base_url('user/profile.php')) ?>">
-                            <i class="bi bi-person-circle me-1"></i> Profil Saya
+                            <i class="bi bi-person-circle"></i><span>Profil Saya</span>
                         </a>
                     </li>
                 <?php endif; ?>
             </ul>
 
-            <form method="GET" action="<?= e(base_url('index.php#pencarian-loker')) ?>" class="d-flex me-lg-3 my-2 my-lg-0" role="search">
+            <form method="GET" action="<?= e(base_url('index.php#pencarian-loker')) ?>" class="d-flex me-xl-3 my-2 my-xl-0 uam-navbar-search flex-shrink-0" role="search">
                 <div class="input-group input-group-sm">
                     <input type="search"
                            id="navbar-job-search"
@@ -115,10 +115,10 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
                             <span class="badge rounded-pill <?= (int) $authUser['is_verified'] === 1 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' ?>">
                                 <?= (int) $authUser['is_verified'] === 1 ? '<i class="bi bi-patch-check-fill me-1"></i>Terverifikasi' : '<i class="bi bi-hourglass-split me-1"></i>Belum Terverifikasi' ?>
                             </span>
-                            <span class="small fw-semibold text-secondary d-none d-md-inline">
+                            <span class="small fw-semibold text-secondary d-none d-xxl-inline text-truncate" style="max-width: 140px;">
                                 <?= e($authUser['name']) ?>
                             </span>
-                            <a href="<?= e(base_url('logout.php')) ?>" class="btn btn-outline-danger btn-sm">
+                            <a href="<?= e(base_url('logout.php')) ?>" class="btn btn-outline-danger btn-sm text-nowrap">
                                 <i class="bi bi-box-arrow-right me-1"></i> Keluar
                             </a>
                         </div>

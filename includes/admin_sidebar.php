@@ -171,7 +171,7 @@ $navItems = [
                 <h1 class="h5 mb-0 fw-bold text-dark"><?= e($pageTitle ?? 'Dashboard') ?></h1>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <span class="badge <?= $isSuperAdmin ? 'bg-success' : 'bg-success-subtle text-success border border-success-subtle' ?>">
+                <span class="badge <?= $isSuperAdmin ? 'bg-primary text-white' : 'bg-primary-subtle text-primary-emphasis border border-primary-subtle' ?>">
                     <?= $isSuperAdmin ? 'Super Admin' : 'Admin' ?>
                 </span>
             </div>

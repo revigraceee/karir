@@ -14,7 +14,7 @@ $editCategoryVal = (string) ($form['edit_category_name'] ?? '');
             <button type="button" id="btn-edit-category" class="btn btn-link btn-sm p-0 text-decoration-none" title="Edit nama kategori terpilih">
                 <i class="bi bi-pencil-square"></i> Edit
             </button>
-            <button type="button" id="btn-add-category" class="btn btn-link btn-sm p-0 text-decoration-none text-success" title="Tambah kategori baru">
+            <button type="button" id="btn-add-category" class="btn btn-link btn-sm p-0 text-decoration-none text-primary" title="Tambah kategori baru">
                 <i class="bi bi-plus-circle"></i> Tambah Lain
             </button>
         </div>

@@ -321,13 +321,13 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                         <div class="btn-group btn-group-sm w-100 mb-2" role="group" aria-label="Sumber logo corporate">
                             <input type="radio" class="btn-check" name="logo_source" id="logo_src_upload" value="upload"
                                    <?= $formSource === 'upload' ? 'checked' : '' ?>>
-                            <label class="btn btn-outline-success" for="logo_src_upload">
+                            <label class="btn btn-outline-primary" for="logo_src_upload">
                                 <i class="bi bi-upload me-1"></i>Upload File
                             </label>
 
                             <input type="radio" class="btn-check" name="logo_source" id="logo_src_url" value="url"
                                    <?= $formSource === 'url' ? 'checked' : '' ?>>
-                            <label class="btn btn-outline-success" for="logo_src_url">
+                            <label class="btn btn-outline-primary" for="logo_src_url">
                                 <i class="bi bi-link-45deg me-1"></i>Link / Google Drive
                             </label>
                         </div>
@@ -363,7 +363,7 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <h2 class="h6 fw-bold mb-0">Daftar Jaringan Corporate (<?= count($corporates) ?>)</h2>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">
                         <?= $activeCount ?> Aktif di Beranda
                     </span>
                 </div>
@@ -399,7 +399,7 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                                                          alt="Logo <?= e($corp['name']) ?>"
                                                          style="max-width: 100%; max-height: 100%; object-fit: contain;">
                                                 <?php else: ?>
-                                                    <span class="fw-bold text-success small">
+                                                    <span class="fw-bold text-primary small">
                                                         <?= e(strtoupper(mb_substr($corp['name'], 0, 2))) ?>
                                                     </span>
                                                 <?php endif; ?>
@@ -412,7 +412,7 @@ include __DIR__ . '/../../includes/admin_sidebar.php';
                                             <?php endif; ?>
                                         </td>
                                         <td>
-                                            <code class="small text-success-emphasis bg-success-subtle px-2 py-1 rounded">
+                                            <code class="small text-primary-emphasis bg-primary-subtle px-2 py-1 rounded">
                                                 <?= e($corp['search_query'] ?: $corp['name']) ?>
                                             </code>
                                         </td>

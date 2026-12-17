@@ -162,7 +162,7 @@ include __DIR__ . '/includes/header.php';
                         </div>
                         <div class="col-sm-6 col-xl-3">
                             <div class="p-3 rounded-3 bg-light border h-100 small">
-                                <div class="text-muted mb-1"><i class="bi bi-cash-stack me-1 text-success"></i>Kisaran Gaji</div>
+                                <div class="text-muted mb-1"><i class="bi bi-cash-stack me-1 text-primary"></i>Kisaran Gaji</div>
                                 <div class="fw-semibold text-dark"><?= e(!empty($job['salary_range']) ? $job['salary_range'] : 'Kompetitif / Sesuai kesepakatan') ?></div>
                             </div>
                         </div>
@@ -221,8 +221,8 @@ include __DIR__ . '/includes/header.php';
                         <p class="small text-muted mb-4">Mengikuti kualifikasi utama pada deskripsi persyaratan di atas.</p>
                     <?php endif; ?>
 
-                    <h2 class="h5 fw-bold mb-2"><i class="bi bi-gift text-success me-2"></i>Benefit dan Fasilitas</h2>
-                    <div class="p-3 rounded-3 bg-success-subtle bg-opacity-50 border border-success-subtle text-secondary small mb-4" style="white-space: pre-line;">
+                    <h2 class="h5 fw-bold mb-2"><i class="bi bi-gift text-primary me-2"></i>Benefit dan Fasilitas</h2>
+                    <div class="p-3 rounded-3 bg-primary-subtle bg-opacity-50 border border-primary-subtle text-secondary small mb-4" style="white-space: pre-line;">
                         <?= e(!empty($job['benefits']) ? $job['benefits'] : 'Gaji kompetitif serta fasilitas pendukung sesuai kebijakan perusahaan.') ?>
                     </div>
 
@@ -269,7 +269,7 @@ include __DIR__ . '/includes/header.php';
                             </div>
                         </li>
                         <li class="d-flex align-items-start gap-2">
-                            <i class="bi bi-cash-stack text-success mt-1"></i>
+                            <i class="bi bi-cash-stack text-primary mt-1"></i>
                             <div>
                                 <div class="text-muted">Kisaran Gaji</div>
                                 <div class="fw-semibold"><?= e(!empty($job['salary_range']) ? $job['salary_range'] : 'Kompetitif / Sesuai kesepakatan') ?></div>
